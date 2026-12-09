@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { COMBO_MILESTONES, HINTS } from '../../config/game';
-import { chapterOf, findLesson, nextLesson, type LessonDef } from '../../content/curriculum';
+import { chapterOf, findLesson, focusKeys as focusKeysOf, nextLesson, type LessonDef } from '../../content/curriculum';
 import { db, type KeyStatRow, type Profile } from '../../db/db';
 import { addKeyStats, addSession, saveLessonOutcome, updateSettings, weakKeys } from '../../db/profiles';
 import { audio } from '../../engine/audio/AudioEngine';
@@ -14,6 +14,10 @@ import { mergeKeyStats, TypingSession } from '../../engine/typing/TypingSession'
 import { useKeys } from '../../engine/typing/useKeys';
 import { useProfile } from '../../stores/app';
 import { Button, ProgressBar } from '../../ui/kit';
+import { addToReview, dueKeys } from '../../db/learning';
+import { unlocksAfterLesson, type NewUnlock } from '../../db/unlocks';
+import { GiftBox } from '../rewards/GiftBox';
+import { ShiftDemo } from './ShiftDemo';
 import { GuideLesson } from './GuideLesson';
 import { KeyboardView, type HintLevel } from './KeyboardView';
 import { fingerName, keyName, lessonTitle } from './lessonText';
@@ -48,10 +52,13 @@ function TypingLesson({ lesson, profile, onRestart }: { lesson: LessonDef; profi
   useEffect(() => {
     let alive = true;
     void (async () => {
-      const [weak, rows] = await Promise.all([
+      const [weak, rows, due] = await Promise.all([
         weakKeys(profileId),
         db.keyStats.where('profileId').equals(profileId).toArray(),
+        dueKeys(profileId),
       ]);
+      // Keys due for review show up more in the warm-up (SPEC §5.7).
+      for (const c of due) weak[c] = Math.max(weak[c] ?? 0, 0.8);
       if (alive) setSetup({ steps: buildLessonSteps(lesson, weak), stats: Object.fromEntries(rows.map((r) => [r.char, r])) });
     })();
     return () => {
@@ -94,6 +101,9 @@ function LessonRun({
   const [notice, setNotice] = useState<string | null>(null);
   const [introStage, setIntroStage] = useState(0);
   const [result, setResult] = useState<ResultData | null>(null);
+  const [gifts, setGifts] = useState<NewUnlock[]>([]);
+  const [demo, setDemo] = useState<string | null>(null);
+  const tipShown = useRef(false);
   const combo = useRef(0);
   const timers = useRef<number[]>([]);
 
@@ -104,8 +114,11 @@ function LessonRun({
 
   const session = sessions.current[stepIndex]!;
   const step = steps[stepIndex]!;
-  const introKeys = lesson.kind === 'keys' ? lesson.newKeys : [];
-  const startChar = introKeys[0] ?? ' ';
+  // Up to 4 new keys pop up one by one; more are shown together.
+  const introKeys =
+    lesson.kind === 'keys' ? (lesson.newKeys.length > 4 ? [lesson.newKeys.join(' ')] : lesson.newKeys) : [];
+  const startChar = lesson.kind === 'keys' ? lesson.newKeys[0]! : ' ';
+  const demoChar = lesson.kind === 'caps' ? (lesson.hand === 'right' ? 'J' : 'F') : undefined;
   const showingIntroKey = phase === 'intro' && introStage < introKeys.length ? introKeys[introStage] : undefined;
 
   // Intro: each new key pops up from the keyboard, then "Press X to start".
@@ -158,6 +171,17 @@ function LessonRun({
       .filter(([ch, s]) => s.errors > 0 && ch !== ' ')
       .sort((a, b) => b[1].errors / b[1].attempts - a[1].errors / a[1].attempts)[0]?.[0];
     const lessons = chapter.lessons;
+    const chapterDone = passed && lessons[lessons.length - 1]?.id === lesson.id;
+    if (passed && lesson.newKeys.length) await addToReview(profile.id, lesson.newKeys);
+    const newGifts = await unlocksAfterLesson(profile.id, {
+      lesson,
+      passed,
+      acc,
+      wpm: speed,
+      checkWrongShift: check.wrongShift,
+      chapterDone,
+    });
+    if (newGifts.length) setGifts(newGifts);
     audio.effect(passed ? 'complete' : 'fail');
     setResult({
       stars,
@@ -168,7 +192,7 @@ function LessonRun({
       xp: saved.xpGained,
       passed,
       failsInRow: saved.progress.failsInRow,
-      chapterDone: passed && lessons[lessons.length - 1]?.id === lesson.id ? chapter.id : null,
+      chapterDone: chapterDone ? chapter.id : null,
     });
     setPhase('result');
   };
@@ -228,7 +252,11 @@ function LessonRun({
           audio.effect('combo');
           flash(t(['lesson.nice', 'lesson.great', 'lesson.amazing'][i]!));
         }
-        if (res.wrongShiftTip) setNotice(e.key === e.key.toUpperCase() && requiredShift(e.key) === 'right' ? t('lesson.useRightShift') : t('lesson.useLeftShift'));
+        // Outside Chapter 5 a wrong-side Shift is accepted, with a tip at most once per lesson.
+        if (res.wrongShiftTip && !tipShown.current) {
+          tipShown.current = true;
+          setNotice(requiredShift(e.key) === 'right' ? t('lesson.useRightShift') : t('lesson.useLeftShift'));
+        }
         if (res.done) stepComplete();
       } else if (res.kind === 'wrong') {
         audio.effect('error');
@@ -238,6 +266,11 @@ function LessonRun({
         setShake((s) => s + 1);
         if (res.reason === 'wrongShift' || res.reason === 'noShift') {
           setNotice(requiredShift(res.expected) === 'right' ? t('lesson.useRightShift') : t('lesson.useLeftShift'));
+        }
+        if (res.reason === 'noShift') {
+          // Shift forgotten: play the hold animation once.
+          setDemo(res.expected);
+          later(() => setDemo(null), 3600);
         }
       }
       rerender();
@@ -251,8 +284,9 @@ function LessonRun({
     const info = charInfo(ch);
     const needShift = requiredShift(ch);
     const targets = info ? [info.key.code] : [];
-    if (needShift) targets.push(needShift === 'left' ? 'ShiftLeft' : 'ShiftRight');
-    return { ch, targets };
+    const shiftCode = needShift ? (needShift === 'left' ? 'ShiftLeft' : 'ShiftRight') : null;
+    if (shiftCode) targets.push(shiftCode);
+    return { ch, targets, shiftCode };
   }, [expected]);
 
   const hint: HintLevel = (() => {
@@ -268,21 +302,29 @@ function LessonRun({
     return 'none';
   })();
 
+  // Shifted characters: the needed Shift shows as held down (ring + HOLD) while the hint is on.
+  const heldCodes = view.shiftCode && hint !== 'none' && !pressed.has(view.shiftCode) ? [view.shiftCode] : [];
   const totalChars = steps.reduce((sum, s) => sum + s.text.length, 0);
   const doneChars = sessions.current.reduce((sum, s) => sum + s.index, 0);
 
   if (phase === 'result' && result) {
     const next = nextLesson(lesson.id);
     return (
+      <>
+      {gifts.length > 0 && (
+        <GiftBox profileId={profile.id} items={gifts} reduceMotion={settings.reduceMotion} onClose={() => setGifts([])} />
+      )}
       <LessonResult
         result={result}
         lesson={lesson}
         onNext={next ? () => navigate(`/learn/${next.id}`) : undefined}
         onRepeat={onRestart}
         onMap={() => navigate('/learn')}
+        onPracticeWeak={() => navigate('/practice/weak')}
         onContinueAnyway={
           next
             ? async () => {
+                await addToReview(profile.id, focusKeysOf(lesson), true);
                 await saveLessonOutcome(profile, {
                   lessonId: lesson.id,
                   stars: 0,
@@ -296,6 +338,7 @@ function LessonRun({
             : undefined
         }
       />
+      </>
     );
   }
 
@@ -304,7 +347,11 @@ function LessonRun({
       ? lesson.newKeys
           .map((k) => t('lesson.useFinger', { finger: fingerName(k, t), key: keyName(k, t) }))
           .join(' ')
-      : t(lesson.kind === 'words' ? 'lesson.wordsIntro' : 'lesson.reviewIntro');
+      : lesson.kind === 'caps'
+        ? t(lesson.hand === 'left' ? 'lesson.capsLeft' : lesson.hand === 'right' ? 'lesson.capsRight' : 'lesson.capsBoth')
+        : lesson.kind === 'text'
+          ? t(`lesson.textIntro.${lesson.variant}`)
+          : t(lesson.kind === 'words' ? 'lesson.wordsIntro' : 'lesson.reviewIntro');
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-3 px-4 py-3">
@@ -364,6 +411,7 @@ function LessonRun({
         {phase === 'intro' ? (
           <IntroPrompt
             stageKey={showingIntroKey}
+            demoChar={demoChar}
             startChar={startChar}
             reduceMotion={settings.reduceMotion}
           />
@@ -410,6 +458,11 @@ function LessonRun({
         )}
       </div>
 
+      {demo && (
+        <div className="rounded-2xl border border-accent bg-surface/90 p-3">
+          <ShiftDemo char={demo} reduceMotion={settings.reduceMotion} compact />
+        </div>
+      )}
       {caps && (
         <p role="alert" className="rounded-xl border border-error bg-error/15 px-4 py-2 font-semibold">
           ⚠ {t('lesson.capsLock')}
@@ -427,6 +480,7 @@ function LessonRun({
         targets={view.targets}
         wrongCode={wrongCode}
         hint={hint}
+        heldCodes={heldCodes}
         showBumps={chapter.id <= 1}
       />
     </div>
@@ -435,10 +489,12 @@ function LessonRun({
 
 function IntroPrompt({
   stageKey,
+  demoChar,
   startChar,
   reduceMotion,
 }: {
   stageKey?: string;
+  demoChar?: string;
   startChar: string;
   reduceMotion: boolean;
 }) {
@@ -459,6 +515,13 @@ function IntroPrompt({
             {keyName(stageKey, t)}
           </kbd>
           <span className="text-lg">{fingerName(stageKey, t)}</span>
+        </motion.div>
+      ) : demoChar ? (
+        <motion.div key="demo" className="flex flex-col items-center gap-2">
+          <ShiftDemo char={demoChar} reduceMotion={reduceMotion} />
+          <p className="text-xl font-bold" data-testid="press-to-start" data-key=" ">
+            {t('lesson.pressToStart', { key: keyName(' ', t) })}
+          </p>
         </motion.div>
       ) : (
         <motion.p

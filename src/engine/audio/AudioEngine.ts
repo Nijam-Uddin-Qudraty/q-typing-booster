@@ -3,6 +3,7 @@
 
 import { createRng } from '../curriculum/rng';
 import type { KeySoundPack } from '../../db/db';
+import { findPack, type SoundPack } from '../../content/rewards';
 
 export type KeyKind = 'letter' | 'space';
 export type Effect = 'error' | 'step' | 'star' | 'complete' | 'combo' | 'fail' | 'click';
@@ -24,6 +25,14 @@ class AudioEngine {
   private muted = false;
   private variation = 0;
 
+  /** Plays a short sample of a pack (Settings and the gift box). */
+  preview(pack: KeySoundPack): void {
+    const old = this.pack;
+    this.configure({ pack, volumes: this.volumes, muted: false });
+    [0, 110, 220, 330].forEach((ms, i) => window.setTimeout(() => this.key(i === 3 ? 'space' : 'letter'), ms));
+    window.setTimeout(() => this.configure({ pack: old, volumes: this.volumes, muted: this.muted }), 500);
+  }
+
   /** Call from a user gesture (key press or click); browsers block audio before that. */
   unlock(): void {
     const ctx = this.ensure();
@@ -31,6 +40,10 @@ class AudioEngine {
   }
 
   configure(opts: { pack: KeySoundPack; volumes: Volumes; muted: boolean }): void {
+    if (opts.pack !== this.pack && this.ctx) {
+      const p = findPack(opts.pack);
+      this.buffers = { letter: makeClicks(this.ctx, 'letter', p), space: makeClicks(this.ctx, 'space', p) };
+    }
     this.pack = opts.pack;
     this.volumes = opts.volumes;
     this.muted = opts.muted;
@@ -116,7 +129,8 @@ class AudioEngine {
       this.effectsGain = ctx.createGain();
       this.keysGain.connect(ctx.destination);
       this.effectsGain.connect(ctx.destination);
-      this.buffers = { letter: makeClicks(ctx, 'letter'), space: makeClicks(ctx, 'space') };
+      const p = findPack(this.pack);
+      this.buffers = { letter: makeClicks(ctx, 'letter', p), space: makeClicks(ctx, 'space', p) };
       this.applyVolumes();
       return ctx;
     } catch {
@@ -132,25 +146,27 @@ class AudioEngine {
   }
 }
 
-/** Soft laptop-style key clicks: a short filtered noise burst plus a small low "thump". */
-function makeClicks(ctx: AudioContext, kind: KeyKind): AudioBuffer[] {
+/** Key clicks made from a pack's numbers: a filtered noise click, a low body and an optional bell ring. */
+function makeClicks(ctx: AudioContext, kind: KeyKind, pack: SoundPack): AudioBuffer[] {
   const rate = ctx.sampleRate;
+  const space = kind === 'space';
   return Array.from({ length: 4 }, (_, v) => {
-    const rng = createRng(1000 + v * 17 + (kind === 'space' ? 500 : 0));
-    const dur = kind === 'space' ? 0.08 : 0.045;
+    const rng = createRng(1000 + v * 17 + (space ? 500 : 0));
+    const dur = Math.max(0.01, (pack.durMs / 1000) * (space ? 1.5 : 1));
     const len = Math.floor(rate * dur);
     const buf = ctx.createBuffer(1, len, rate);
     const data = buf.getChannelData(0);
-    const thumpF = (kind === 'space' ? 120 : 210) + v * 14;
-    const clickTau = (kind === 'space' ? 0.008 : 0.0035) * (1 + v * 0.08);
+    const thumpF = (pack.thump || 200) * (space ? 0.6 : 1) + v * 12;
+    const clickTau = Math.max(0.0005, (pack.clickMs / 1000) * (space ? 2 : 1) * (1 + v * 0.08));
     let prev = 0;
     for (let i = 0; i < len; i++) {
       const t = i / rate;
       const noise = (rng.next() * 2 - 1) * Math.exp(-t / clickTau);
-      const hp = noise - 0.85 * prev;
+      const hp = noise - pack.bright * prev;
       prev = noise;
-      const thump = Math.sin(2 * Math.PI * thumpF * t) * Math.exp(-t / 0.012) * 0.45;
-      data[i] = (hp * 0.55 + thump) * (kind === 'space' ? 0.7 : 0.6);
+      const thump = Math.sin(2 * Math.PI * thumpF * t) * Math.exp(-t / 0.012) * pack.body;
+      const ring = pack.ring ? Math.sin(2 * Math.PI * (pack.ring + v * 40) * t) * Math.exp(-t / 0.03) * 0.18 : 0;
+      data[i] = (hp * 0.55 + thump + ring) * (space ? 0.7 : 0.6);
     }
     return buf;
   });

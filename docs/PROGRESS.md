@@ -3,7 +3,8 @@
 The AI builder updates this file at the end of every session.
 
 ## Current phase
-**Phase 0 + Phase 1, web part done.** Waiting for the owner to try it in the browser.
+**Phase 2 done (web).** Phase 3 (garage + races) is next.
+On 2026-12-10 the owner said: "do it faster and then finish the whole software". So Claude builds every remaining phase (2–7) without stopping for an owner try‑out after each one. This replaces the per‑phase gate in CLAUDE.md for now.
 The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/build-apps.yml`), because the owner's C: drive has only ~14 GB free. Rust and the Visual Studio Build Tools are **not** installed locally.
 
 ## Where things live
@@ -45,13 +46,33 @@ The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/bu
     3. paste types nothing
   - Checked by hand in the browser: Bangla, light theme, and 200% text size (nothing cut off).
 
+- 2026-12-10: Windows app v0.1.1 built in the cloud (fits 768px screens, opens maximized). It was tested on this PC: typing, ✕ on wrong keys and accuracy all work.
+- 2026-12-10: Phase 2 (web), version 0.2.0:
+  - **Chapters 5–11 are playable:**
+    - 5: capitals by hand, with the opposite‑hand Shift enforced and a "① Hold Shift → ② Tap → ③ Let go" animation (also shown when Shift is forgotten)
+    - 6: punctuation
+    - 7: numbers
+    - 8: symbols
+    - 9: top 100/300/1000 words and letter groups
+    - 10: sentences
+    - 11: rhythm, accuracy, sprints, endurance and the final test
+  - Sentences are written by us: `src/content/sentences/en-easy|medium|hard.json`.
+  - The on‑screen keyboard shows the needed Shift as held (dashed ring + HOLD label).
+  - Leitner review (boxes 1–5 at 1/3/7/14/30 days). Passed keys go to box 1; "Continue anyway" makes them due now. Keys that are due show up more in warm‑ups. Home shows "N keys to review today".
+  - **Practice screen** (`/practice`): daily review (+15 XP), weak keys, words (top 100/300/1000), sentences (easy/medium/hard), timed test (1/2/5 min, bests saved), own text (cleaned to typeable characters), placement test (skips chapters 0–4 or 0–8). Practice XP is 5 per minute, max 30 a day.
+  - **Stats screen** (`/stats`): overview, speed and accuracy charts, error heatmap, problem keys, mix‑ups, accuracy by finger, wrong‑Shift %, badges, history.
+  - **Rewards:** 12 keyboard skins and 13 synthesised key‑sound packs (one of each per chapter), 17 badges, and a gift‑box unlock moment with "Use it now". Settings lets you pick unlocked skins and sounds.
+  - Settings also has: voice (device text‑to‑speech, with a fallback note), export/import `.qtb` (zod‑validated; a name clash makes "Name (2)"), and Reset progress (type the name to confirm).
+  - Checks: lint, typecheck, 86 unit tests, and 5 e2e tests in Edge all pass.
+
 ## In progress
-—
+Phase 3: garage and races.
 
 ## Next steps
 1. **Owner:** try it. Run `npm run dev`, open http://localhost:5173, make a profile and do lessons 0.1 to 2.3.
 2. **Owner:** install the Windows app from the latest "Build apps" run's Artifacts and check that it opens. Because the app is unsigned, SmartScreen shows a warning: click More info → Run anyway.
-3. Phase 2 (docs/PHASES.md): Shift chapter 5, chapters 6–11, practice modes, rewards and garage skins, stats screen, `.qtb` export/import.
+3. Phase 3: garage (18 SVG cars), race scene, bots, ghost, championship.
+4. Phases 4–7: LAN server (Rust), Android/macOS/Linux/iOS builds, website as a PWA, v1.0.
 
 ## Known issues
 - Keys pressed in the first moment after opening a lesson are ignored while the profile loads (about 50 ms). Real people won't notice. Tests wait for the screen first.
@@ -63,4 +84,5 @@ The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/bu
 - `fake-indexeddb` (dev only, for future DB tests)
 - `@tauri-apps/cli` (dev only; Tauri 2 is named in ARCHITECTURE.md). Rust crate: `tauri` 2.13 only. The generated log plugin was removed (no logging).
 - `@fontsource/*` packages for the four fonts named in SPEC §13
+- `zod` (named in ARCHITECTURE.md), used for `.qtb` import now and for network messages later.
 - npm is used instead of pnpm, because pnpm was not installed. The docs are updated.

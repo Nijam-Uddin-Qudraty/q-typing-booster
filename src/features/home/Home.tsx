@@ -1,3 +1,5 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { dueKeys } from '../../db/learning';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { CHAPTERS } from '../../content/curriculum';
@@ -13,6 +15,7 @@ export default function Home() {
   const navigate = useNavigate();
   const profile = useProfile();
   const progress = useLessonProgress(profile?.id);
+  const due = useLiveQuery(async () => (profile ? dueKeys(profile.id) : []), [profile?.id]);
   if (!profile || !progress) return null;
 
   const lvl = levelFromXp(profile.xp);
@@ -23,7 +26,7 @@ export default function Home() {
 
   const tiles: { icon: string; label: string; to: string; note?: string; disabled?: boolean }[] = [
     { icon: '📚', label: t('home.learn'), to: '/learn' },
-    { icon: '⌨️', label: t('home.practice'), to: '/soon/practice', note: t('common.comingSoon') },
+    { icon: '⌨️', label: t('home.practice'), to: '/practice' },
     {
       icon: '🏁',
       label: t('home.race'),
@@ -32,7 +35,7 @@ export default function Home() {
       disabled: !raceOpen,
     },
     { icon: '🚗', label: t('home.garage'), to: '/soon/garage', note: t('common.comingSoon') },
-    { icon: '📊', label: t('home.stats'), to: '/soon/stats', note: t('common.comingSoon') },
+    { icon: '📊', label: t('home.stats'), to: '/stats' },
     { icon: '⚙️', label: t('home.settings'), to: '/settings' },
   ];
 
@@ -94,6 +97,15 @@ export default function Home() {
           <p className="text-lg">🎉 {t('home.allDone')}</p>
         )}
       </Card>
+
+      {(due?.length ?? 0) > 0 && (
+        <Card className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <p className="font-semibold">🔁 {t('home.reviewDue', { count: due!.length })}</p>
+          <Button onClick={() => navigate('/practice/review')} data-testid="review-due">
+            {t('practice.daily')}
+          </Button>
+        </Card>
+      )}
 
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {tiles.map((tile) => (

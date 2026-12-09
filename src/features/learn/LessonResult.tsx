@@ -26,6 +26,7 @@ export function LessonResult({
   onRepeat,
   onMap,
   onContinueAnyway,
+  onPracticeWeak,
 }: {
   result: ResultData;
   lesson: LessonDef;
@@ -33,6 +34,7 @@ export function LessonResult({
   onRepeat: () => void;
   onMap: () => void;
   onContinueAnyway?: () => void;
+  onPracticeWeak?: () => void;
 }) {
   const { t } = useTranslation();
   const r = result;
@@ -106,6 +108,7 @@ export function LessonResult({
               {t('result.next')} →
             </Button>
           )}
+          {showContinue && onPracticeWeak && <Button onClick={onPracticeWeak}>{t('result.practiceWeak')}</Button>}
           {showContinue && (
             <Button onClick={onContinueAnyway} title={t('result.continueAnywayHelp')}>
               {t('result.continueAnyway')} →

@@ -1,5 +1,8 @@
 {
-  "app": { "name": "Q Typing Booster", "tagline": "Learn to type. Then race your friends." },
+  "app": {
+    "name": "Q Typing Booster",
+    "tagline": "Learn to type. Then race your friends."
+  },
   "common": {
     "back": "Back",
     "next": "Next",
@@ -27,10 +30,22 @@
     "right-ring": "RIGHT ring finger",
     "right-pinky": "RIGHT little finger",
     "thumb": "either thumb",
-    "short": { "pinky": "Little", "ring": "Ring", "middle": "Middle", "index": "Index", "thumb": "Thumb" },
+    "short": {
+      "pinky": "Little",
+      "ring": "Ring",
+      "middle": "Middle",
+      "index": "Index",
+      "thumb": "Thumb"
+    },
     "legend": "Fingers"
   },
-  "keys": { "space": "Space", "and": "{{a}} and {{b}}", "keyboard": "On-screen keyboard" },
+  "keys": {
+    "space": "Space",
+    "and": "{{a}} and {{b}}",
+    "keyboard": "On-screen keyboard",
+    "leftShift": "Left Shift",
+    "rightShift": "Right Shift"
+  },
   "profiles": {
     "title": "Who's learning?",
     "addPerson": "Add person",
@@ -74,7 +89,9 @@
     "raceLocked": "Finish Chapter 4 to unlock races",
     "streak_one": "{{count}} day in a row",
     "streak_other": "{{count}} days in a row",
-    "xp": "{{xp}} / {{needed}} XP"
+    "xp": "{{xp}} / {{needed}} XP",
+    "reviewDue_one": "{{count}} key to review today",
+    "reviewDue_other": "{{count}} keys to review today"
   },
   "chapters": {
     "label": "Chapter {{n}}",
@@ -100,10 +117,39 @@
     "0.2": "Home row and the bumps",
     "0.3": "The space bar",
     "words": "Words",
-    "review": "Review"
+    "review": "Review",
+    "caps": {
+      "left": "Capitals: left-hand letters",
+      "right": "Capitals: right-hand letters",
+      "both": "Capitals in sentences"
+    },
+    "text": {
+      "sentencesBasic": "Full stop, comma and space",
+      "numbers": "Numbers in real text",
+      "top100": "Top 100 words",
+      "top300": "Top 300 words",
+      "top1000": "Top 1000 words",
+      "groups": "Letter groups",
+      "easy": "Easy sentences",
+      "daily": "Everyday sentences",
+      "questions": "Questions",
+      "long": "Long sentences",
+      "paragraph": "Short paragraphs",
+      "rhythm": "Steady rhythm",
+      "accuracy": "Accuracy challenge",
+      "sprints": "Speed sprints",
+      "endurance": "Endurance",
+      "final": "Final test"
+    }
   },
   "lesson": {
-    "steps": { "warmup": "Warm-up", "drill": "Practice", "mix": "Mix", "words": "Words", "check": "Check" },
+    "steps": {
+      "warmup": "Warm-up",
+      "drill": "Practice",
+      "mix": "Mix",
+      "words": "Words",
+      "check": "Check"
+    },
     "stepDone": "Well done! Next: {{step}}",
     "newKey": "New key",
     "pressToStart": "Press {{key}} to start",
@@ -120,7 +166,34 @@
     "amazing": "Amazing!",
     "useRightShift": "For letters on the LEFT side, hold the RIGHT Shift.",
     "useLeftShift": "For letters on the RIGHT side, hold the LEFT Shift.",
-    "checkNote": "This part decides your stars."
+    "checkNote": "This part decides your stars.",
+    "hold": "HOLD",
+    "release": "Let go of the letter, then let go of Shift.",
+    "shiftStep1": "Hold Shift",
+    "shiftStep2": "Tap the letter",
+    "shiftStep3": "Let go",
+    "capsLeft": "Capitals of LEFT-hand letters: hold the RIGHT Shift with your right little finger.",
+    "capsRight": "Capitals of RIGHT-hand letters: hold the LEFT Shift with your left little finger.",
+    "capsBoth": "Capitals from both hands in real sentences. Always use the Shift on the other side.",
+    "textIntro": {
+      "sentencesBasic": "Sentences with full stops and commas. One space after them, never before.",
+      "numbers": "Dates, times, prices and amounts.",
+      "top100": "The 100 most common English words.",
+      "top300": "The 300 most common English words.",
+      "top1000": "The 1000 most common English words.",
+      "groups": "Common letter groups: th, ing, tion, er, ou.",
+      "easy": "Short, easy sentences.",
+      "daily": "Sentences about everyday life.",
+      "questions": "Questions. Don't forget the question mark!",
+      "long": "Long sentences with numbers and punctuation.",
+      "paragraph": "Short paragraphs. Read ahead while you type.",
+      "rhythm": "Type at an even speed, like a clock: tick, tick, tick.",
+      "accuracy": "Go slowly and make no mistakes.",
+      "sprints": "Three short sprints. Go as fast as you can!",
+      "endurance": "A longer text. Stay relaxed and keep going.",
+      "final": "The final test of the course. Good luck!"
+    },
+    "listen": "Read aloud"
   },
   "guide": {
     "sit1": "Sit up straight. Keep your feet flat on the floor.",
@@ -154,7 +227,8 @@
     "failNote": "You need {{need}}% accuracy to pass. You had {{acc}}%.",
     "threeFails": "Finding it hard? That's normal. You can move on and come back later.",
     "chapterDone": "Chapter {{n}} complete!",
-    "map": "Lesson map"
+    "map": "Lesson map",
+    "practiceWeak": "Practise weak keys"
   },
   "tips": {
     "0": "Sit up straight, feet flat. Keep your wrists light. Screen at eye level.",
@@ -182,7 +256,8 @@
       "transparent": "Transparent",
       "rgbWave": "RGB Wave",
       "gold": "Gold",
-      "qSignature": "Q Signature"
+      "qSignature": "Q Signature",
+      "classic": "Classic"
     },
     "sounds": {
       "linear": "Linear",
@@ -195,23 +270,46 @@
       "deepThock": "Deep Thock",
       "crystal": "Crystal",
       "golden": "Golden",
-      "qSignature": "Q Signature"
-    }
+      "qSignature": "Q Signature",
+      "normal": "Normal (laptop)",
+      "silent": "Silent"
+    },
+    "newTitle": "You earned something!",
+    "tapToOpen": "Open the gift",
+    "later": "Later",
+    "useNow": "Use it now",
+    "kinds": {
+      "skin": "Keyboard skin",
+      "sound": "Key sound",
+      "badge": "Badge"
+    },
+    "lockedHint": "Unlock it by finishing Chapter {{n}}"
   },
   "settings": {
     "title": "Settings",
     "language": "Language",
     "look": "Look",
     "theme": "Theme",
-    "themes": { "system": "Same as device", "dark": "Dark", "light": "Light" },
+    "themes": {
+      "system": "Same as device",
+      "dark": "Dark",
+      "light": "Light"
+    },
     "textSize": "Text size",
     "readableFont": "Easy-to-read font",
     "reduceMotion": "Reduce motion",
     "hints": "Keyboard hints",
-    "hintModes": { "auto": "Auto (fade as you improve)", "always": "Always", "never": "Never" },
+    "hintModes": {
+      "auto": "Auto (fade as you improve)",
+      "always": "Always",
+      "never": "Never"
+    },
     "sound": "Sound",
     "keySound": "Key sound",
-    "packs": { "normal": "Normal (laptop)", "silent": "Silent" },
+    "packs": {
+      "normal": "Normal (laptop)",
+      "silent": "Silent"
+    },
     "volKeys": "Keys",
     "volEffects": "Effects",
     "volMusic": "Music",
@@ -225,10 +323,181 @@
     "about": "About",
     "version": "Version {{v}}",
     "license": "Free and open source (MIT license).",
-    "credits": "Fonts: Inter, Hind Siliguri, JetBrains Mono and Atkinson Hyperlegible (SIL Open Font License). All sounds are made by the app itself."
+    "credits": "Fonts: Inter, Hind Siliguri, JetBrains Mono and Atkinson Hyperlegible (SIL Open Font License). All sounds are made by the app itself.",
+    "keyboardSkin": "Keyboard skin",
+    "voice": "Voice",
+    "voiceOn": "Read instructions aloud",
+    "voiceLang": "Voice language",
+    "voiceLangs": {
+      "app": "Same as the app",
+      "en": "English",
+      "bn": "Bangla"
+    },
+    "noVoice": "No voice for this language on this device. Text is shown instead.",
+    "exportData": "Export my data (.qtb file)",
+    "importData": "Import a .qtb file",
+    "importOk": "Imported {{n}} profile(s).",
+    "importBad": "This file is not a valid Q Typing Booster file.",
+    "resetProgress": "Reset my progress",
+    "resetHelp": "Deletes your lessons, stats and races. Your name and settings stay.",
+    "resetConfirm": "Type {{name}} to confirm. This cannot be undone.",
+    "lessonMusic": "Background music in lessons"
   },
   "soon": {
     "title": "Coming soon",
     "text": "This part is still being built. Keep practising your lessons!"
+  },
+  "badges": {
+    "firstLesson": {
+      "name": "First step",
+      "how": "Pass your first lesson."
+    },
+    "homeRowHero": {
+      "name": "Home Row Hero",
+      "how": "Finish Chapter 1."
+    },
+    "shiftMaster": {
+      "name": "Shift Master",
+      "how": "Finish Chapter 5 with no wrong Shift in the check."
+    },
+    "numberNinja": {
+      "name": "Number Ninja",
+      "how": "Finish Chapter 7."
+    },
+    "symbolSage": {
+      "name": "Symbol Sage",
+      "how": "Finish Chapter 8."
+    },
+    "streak7": {
+      "name": "One week",
+      "how": "Practise 7 days in a row."
+    },
+    "streak30": {
+      "name": "One month",
+      "how": "Practise 30 days in a row."
+    },
+    "wpm20": {
+      "name": "20 WPM club",
+      "how": "Pass a lesson at 20 WPM."
+    },
+    "wpm40": {
+      "name": "40 WPM club",
+      "how": "Pass a lesson at 40 WPM."
+    },
+    "wpm60": {
+      "name": "60 WPM club",
+      "how": "Pass a lesson at 60 WPM."
+    },
+    "wpm80": {
+      "name": "80 WPM club",
+      "how": "Pass a lesson at 80 WPM."
+    },
+    "wpm100": {
+      "name": "100 WPM club",
+      "how": "Pass a lesson at 100 WPM."
+    },
+    "perfect": {
+      "name": "Perfect",
+      "how": "Pass a lesson with 100% accuracy."
+    },
+    "firstWin": {
+      "name": "First win",
+      "how": "Win a race."
+    },
+    "podiums10": {
+      "name": "Podium regular",
+      "how": "Finish in the top 3 in 10 races."
+    },
+    "champion": {
+      "name": "Champion",
+      "how": "Win a championship."
+    },
+    "teachersStar": {
+      "name": "Teacher's Star",
+      "how": "Given by a teacher in class."
+    }
+  },
+  "practice": {
+    "title": "Practice",
+    "daily": "Daily review",
+    "dailyHelp": "Keys that are due for review today. +{{xp}} XP.",
+    "dailyDue_one": "{{count}} key due",
+    "dailyDue_other": "{{count}} keys due",
+    "nothingDue": "Nothing due today. Well done!",
+    "weak": "Weak keys",
+    "weakHelp": "Your 5 hardest keys, mixed with words.",
+    "noWeak": "Type a little more first. We need at least 20 presses of a key.",
+    "words": "Words",
+    "wordsHelp": "Common words. Choose how many.",
+    "sentences": "Sentences",
+    "sentencesHelp": "Real sentences: easy, medium or hard.",
+    "timed": "Timed test",
+    "timedHelp": "Type for 1, 2 or 5 minutes. Your best results are saved.",
+    "custom": "Your own text",
+    "customHelp": "Type a text you choose.",
+    "customPlaceholder": "Write or copy a text here (at least 20 characters)…",
+    "customTooShort": "Please write at least 20 characters.",
+    "customBadChars": "Some characters can't be typed on this keyboard and were removed.",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "levels": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "topN": "Top {{n}}",
+    "best": "Best: {{wpm}} WPM, {{acc}}%",
+    "noBest": "No best yet",
+    "timeLeft": "Time left",
+    "done": "Done!",
+    "newBest": "New personal best!",
+    "again": "Again",
+    "back": "Practice menu",
+    "xpToday": "Practice XP today: {{xp}} / {{max}}",
+    "placement": "Placement test",
+    "placementHelp": "Already type a little? Take a 1-minute test and skip lessons you know."
+  },
+  "placement": {
+    "title": "Placement test",
+    "intro": "Type the text for 1 minute. Don't worry about mistakes, just type normally.",
+    "start": "Start the test",
+    "skip1": "Great! You can skip Chapters 0–4.",
+    "skip2": "Excellent! You can skip Chapters 0–8.",
+    "none": "Let's start from the beginning. You'll learn fast!",
+    "apply": "Skip those chapters",
+    "noThanks": "Start from the beginning"
+  },
+  "stats": {
+    "title": "Stats",
+    "overview": "Overview",
+    "totalTime": "Total time",
+    "lessonsPassed": "Lessons passed",
+    "bestWpm": "Best speed",
+    "avgAcc": "Average accuracy (last 20)",
+    "streak": "Streak",
+    "speedChart": "Speed over time (WPM)",
+    "accChart": "Accuracy over time (%)",
+    "heatmap": "Keyboard heatmap (errors)",
+    "heatmapHelp": "Darker red = more mistakes. Keys with a ✕ are problem keys.",
+    "problemKeys": "Problem keys",
+    "noData": "No data yet. Type some lessons first!",
+    "errorRate": "{{n}}% errors",
+    "mixups": "Common mix-ups",
+    "mixup": "You type {{got}} instead of {{want}}",
+    "fingers": "Fingers",
+    "fingerAcc": "Accuracy by finger",
+    "wrongShift": "Wrong Shift used",
+    "badges": "Badges",
+    "history": "History",
+    "date": "Date",
+    "mode": "Type",
+    "modes": {
+      "lesson": "Lesson",
+      "practice": "Practice",
+      "review": "Review",
+      "race": "Race",
+      "test": "Test"
+    },
+    "practiceNow": "Practise these keys"
   }
 }

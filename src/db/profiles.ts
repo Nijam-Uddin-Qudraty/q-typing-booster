@@ -2,7 +2,7 @@ import { RECENTLY_DELETED_DAYS, XP } from '../config/game';
 import { dayKey, nextStreak } from '../engine/progress/levels';
 import type { KeyStat } from '../engine/typing/TypingSession';
 import { hashPin, randomSalt } from '../engine/util/sha256';
-import { db, newId, type LessonProgress, type Profile, type SessionRow, type Settings } from './db';
+import { db, newId, PROFILE_TABLES, type LessonProgress, type Profile, type SessionRow, type Settings } from './db';
 import { defaultSettings } from './settings';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -58,12 +58,20 @@ export async function restoreProfile(id: string): Promise<void> {
   if (p) await db.profiles.put({ ...p, deletedAt: undefined });
 }
 
-async function hardDeleteProfile(id: string): Promise<void> {
-  await db.transaction('rw', [db.profiles, db.lessonProgress, db.keyStats, db.sessions], async () => {
-    await db.lessonProgress.where('profileId').equals(id).delete();
-    await db.keyStats.where('profileId').equals(id).delete();
-    await db.sessions.where('profileId').equals(id).delete();
+export async function hardDeleteProfile(id: string): Promise<void> {
+  const tables = PROFILE_TABLES.map((name) => db.table(name));
+  await db.transaction('rw', [db.profiles, ...tables], async () => {
+    for (const t of tables) await t.where('profileId').equals(id).delete();
     await db.profiles.delete(id);
+  });
+}
+
+/** Clears a profile's learning progress but keeps the profile and its settings (SPEC §15). */
+export async function resetProgress(id: string): Promise<void> {
+  const tables = PROFILE_TABLES.map((name) => db.table(name));
+  await db.transaction('rw', [db.profiles, ...tables], async () => {
+    for (const t of tables) await t.where('profileId').equals(id).delete();
+    await db.profiles.update(id, { xp: 0, streakDays: 0, lastPracticeDate: undefined });
   });
 }
 
@@ -83,7 +91,17 @@ export async function addKeyStats(profileId: string, stats: Record<string, KeySt
       const old = await db.keyStats.get([profileId, char]);
       const confusions = { ...(old?.confusions ?? {}) };
       for (const [k, v] of Object.entries(s.confusions)) confusions[k] = (confusions[k] ?? 0) + v;
+      // Key mastery: count each day on which the key reached 90% (at least 5 tries that day).
+      const today = dayKey();
+      const sameDay = old?.day === today;
+      const dayAttempts = (sameDay ? (old?.dayAttempts ?? 0) : 0) + s.attempts;
+      const dayErrors = (sameDay ? (old?.dayErrors ?? 0) : 0) + s.errors;
+      const masteryDays = [...(old?.masteryDays ?? [])];
+      if (dayAttempts >= 5 && (dayAttempts - dayErrors) / dayAttempts >= 0.9 && !masteryDays.includes(today)) {
+        masteryDays.push(today);
+      }
       await db.keyStats.put({
+        ...old,
         profileId,
         char,
         attempts: (old?.attempts ?? 0) + s.attempts,
@@ -91,6 +109,10 @@ export async function addKeyStats(profileId: string, stats: Record<string, KeySt
         reactionMs: (old?.reactionMs ?? 0) + s.reactionMs,
         reactions: (old?.reactions ?? 0) + s.reactions,
         confusions,
+        day: today,
+        dayAttempts,
+        dayErrors,
+        masteryDays: masteryDays.slice(-10),
       });
     }
   });

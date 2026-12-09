@@ -1,6 +1,6 @@
 [package]
 name = "q-typing-booster"
-version = "0.1.1"
+version = "0.2.0"
 description = "Q Typing Booster: learn to type, then race your friends."
 authors = ["Qudraty"]
 license = "MIT"

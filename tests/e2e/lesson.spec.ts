@@ -77,6 +77,11 @@ test('a new learner can finish the guided lessons and lesson 1.1', async ({ page
   await expect(result).toBeVisible();
   await expect(result).toContainText('Lesson passed!');
 
+  // The first pass earns a badge: open the gift, then close it.
+  await page.getByRole('button', { name: /Open the gift/ }).click();
+  await expect(page.getByTestId('gift-items')).toContainText('First step');
+  await page.getByRole('button', { name: 'Later' }).click();
+
   // Progress is saved: back on the map, 1.2 is now the current lesson.
   await page.getByRole('button', { name: 'Lesson map' }).click();
   await expect(page.getByTestId('lesson-1.2')).toBeEnabled();

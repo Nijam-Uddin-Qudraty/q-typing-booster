@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ALL_LESSONS, CHAPTERS, type LessonDef } from '../../content/curriculum';
+import { ALL_LESSONS, CHAPTERS, learnedKeys, type LessonDef } from '../../content/curriculum';
 import { db, type LessonProgress } from '../../db/db';
 
 export type ProgressMap = Map<string, LessonProgress>;
@@ -35,4 +35,11 @@ export function currentLesson(map: ProgressMap): LessonDef | undefined {
 export function chapterComplete(chapterId: number, map: ProgressMap): boolean {
   const ch = CHAPTERS[chapterId];
   return !!ch && ch.lessons.every((l) => isFinished(map.get(l.id)));
+}
+
+/** Every character the learner has learned so far (from the last finished lesson). Home row at the start. */
+export function learnedSoFar(map: ProgressMap): string[] {
+  let last: LessonDef | undefined;
+  for (const l of ALL_LESSONS) if (l.kind !== 'guide' && isFinished(map.get(l.id))) last = l;
+  return learnedKeys(last?.id ?? '1.4');
 }

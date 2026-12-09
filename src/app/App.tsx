@@ -8,6 +8,8 @@ import Home from '../features/home/Home';
 import ChapterMap from '../features/learn/ChapterMap';
 import LessonRoute from '../features/learn/LessonPlayer';
 import Settings from '../features/settings/Settings';
+import Practice from '../features/practice/Practice';
+import Stats from '../features/stats/Stats';
 import { useApp, useProfile, useSettings } from '../stores/app';
 import { Card, Page } from '../ui/kit';
 import { SettingsApplier } from './SettingsApplier';
@@ -44,6 +46,9 @@ const router = createHashRouter([
   { path: '/learn', element: guard(<ChapterMap />) },
   { path: '/learn/:lessonId', element: guard(<LessonRoute />) },
   { path: '/settings', element: guard(<Settings />) },
+  { path: '/practice', element: guard(<Practice />) },
+  { path: '/practice/:mode', element: guard(<Practice />) },
+  { path: '/stats', element: guard(<Stats />) },
   { path: '/soon/:what', element: guard(<ComingSoon />) },
   { path: '*', element: <Navigate to="/" replace /> },
 ]);

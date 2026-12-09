@@ -13,6 +13,8 @@ import {
   type FingerKind,
   type KeyDef,
 } from '../../engine/typing/fingerMap';
+import { findSkin } from '../../content/rewards';
+import { useSettings } from '../../stores/app';
 
 const U = 60; // one key unit in SVG coordinates
 const W = 15 * U;
@@ -77,7 +79,9 @@ const Key = memo(function Key({
   wrong,
   held,
   showBumps,
+  holdLabel,
 }: {
+  holdLabel: string;
   k: KeyDef;
   pressed: boolean;
   target: boolean;
@@ -115,6 +119,14 @@ const Key = memo(function Key({
           strokeDasharray="10 5"
           style={{ animation: 'hold-ring 1s linear infinite' }}
         />
+      )}
+      {held && (
+        <g>
+          <rect x={x + w / 2 - 30} y={y - 24} width={60} height={20} rx={10} fill="var(--accent)" />
+          <text x={x + w / 2} y={y - 9} textAnchor="middle" fontSize={13} fontWeight={800} fill="#0b0f1a">
+            {holdLabel}
+          </text>
+        </g>
       )}
       {k.shift && !isLetter && (
         <text x={x + 10} y={y + 18} fontSize={13} fill="var(--key-text)" opacity={0.6}>
@@ -238,13 +250,17 @@ export function KeyboardView({
   className = '',
 }: Props) {
   const { t } = useTranslation();
+  const skin = findSkin(useSettings().skin);
+  const skinVars = (skin.key
+    ? { '--key': skin.key, '--key-edge': skin.edge, '--key-text': skin.text }
+    : {}) as React.CSSProperties;
   const glow = hint !== 'none';
   const point = pointTo ?? targets;
   const active = new Set<Finger>(
     point.map((c) => KEY_BY_CODE[c]?.finger).filter((f): f is Finger => !!f),
   );
   return (
-    <div className={className}>
+    <div className={className} style={skinVars}>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="mx-auto block h-auto w-full select-none"
@@ -261,6 +277,7 @@ export function KeyboardView({
             wrong={wrongCode === k.code}
             held={heldCodes.includes(k.code)}
             showBumps={showBumps}
+            holdLabel={t('lesson.hold')}
           />
         ))}
         {hint === 'full' && <Hands pointTo={point} active={active} />}

@@ -1,14 +1,19 @@
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { findSkin, SKINS, SOUND_PACKS } from '../../content/rewards';
+import { downloadQtb, exportProfiles, importQtb } from '../../db/backup';
+import { unlockedPacks, unlockedSkins, useUnlocks } from '../../db/unlocks';
+import { canSpeak } from '../../engine/audio/voice';
 import { db, type Settings as S } from '../../db/db';
-import { restoreProfile, updateSettings } from '../../db/profiles';
+import { resetProgress, restoreProfile, updateSettings } from '../../db/profiles';
 import { audio } from '../../engine/audio/AudioEngine';
 import { useProfile } from '../../stores/app';
 import { Avatar } from '../../ui/Avatar';
-import { Button, Card, Page, Segmented, Toggle } from '../../ui/kit';
+import { Button, Card, Modal, Page, Segmented, Toggle } from '../../ui/kit';
 import { RECENTLY_DELETED_DAYS } from '../../config/game';
 
-const VERSION = '0.1.1';
+const VERSION = '0.2.0';
 
 export default function Settings() {
   const { t, i18n } = useTranslation();
@@ -17,7 +22,15 @@ export default function Settings() {
     const cutoff = Date.now() - RECENTLY_DELETED_DAYS * 864e5;
     return (await db.profiles.toArray()).filter((p) => p.deletedAt && p.deletedAt > cutoff);
   }, []);
+  const unlocks = useUnlocks(profile?.id);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [dataMsg, setDataMsg] = useState('');
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetName, setResetName] = useState('');
   if (!profile) return null;
+  const skins = unlockedSkins(unlocks);
+  const packs = unlockedPacks(unlocks);
+  const voiceLang = s0(profile.settings.voiceLang, profile.settings.language);
   const s = profile.settings;
   const set = (changes: Partial<S>) => void updateSettings(profile.id, changes);
   const setVolume = (key: keyof S['volume'], value: number) => set({ volume: { ...s.volume, [key]: value } });
@@ -74,6 +87,39 @@ export default function Settings() {
               options={(['auto', 'always', 'never'] as const).map((v) => ({ value: v, label: t(`settings.hintModes.${v}`) }))}
             />
           </div>
+          <div>
+            <p className="mb-2">{t('settings.keyboardSkin')}</p>
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup" aria-label={t('settings.keyboardSkin')}>
+              {SKINS.map((sk) => {
+                const open = skins.includes(sk.id);
+                const on = s.skin === sk.id;
+                return (
+                  <li key={sk.id}>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      disabled={!open}
+                      title={open ? undefined : t('rewards.lockedHint', { n: sk.chapter })}
+                      onClick={() => set({ skin: sk.id })}
+                      className={`flex w-full items-center gap-2 rounded-xl border p-2 text-left text-sm disabled:opacity-50 ${on ? 'border-accent bg-accent/15' : 'border-border'}`}
+                    >
+                      <span
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-b-4 font-bold"
+                        style={sk.key ? { background: findSkin(sk.id).key, borderColor: sk.edge, color: sk.text } : { background: 'var(--key)', borderColor: 'var(--key-edge)', color: 'var(--key-text)' }}
+                      >
+                        {open ? 'Q' : '🔒'}
+                      </span>
+                      <span>
+                        {on ? '✓ ' : ''}
+                        {t(`rewards.skins.${sk.id}`)}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </Card>
 
         <Card className="space-y-4">
@@ -85,15 +131,13 @@ export default function Settings() {
                 label={t('settings.keySound')}
                 value={s.keySound}
                 onChange={(keySound) => set({ keySound })}
-                options={(['normal', 'silent'] as const).map((v) => ({ value: v, label: t(`settings.packs.${v}`) }))}
+                options={SOUND_PACKS.filter((p) => packs.includes(p.id)).map((p) => ({ value: p.id, label: t(`rewards.sounds.${p.id}`) }))}
               />
               <Button
                 variant="ghost"
                 onClick={() => {
                   audio.unlock();
-                  audio.key('letter');
-                  window.setTimeout(() => audio.key('letter'), 120);
-                  window.setTimeout(() => audio.key('space'), 240);
+                  audio.preview(s.keySound);
                 }}
               >
                 ▶ {t('settings.test')}
@@ -121,8 +165,59 @@ export default function Settings() {
           <Toggle label={t('settings.muteAll')} checked={s.muteAll} onChange={(muteAll) => set({ muteAll })} />
         </Card>
 
+        <Card className="space-y-4">
+          <h2 className="text-lg font-bold">{t('settings.voice')}</h2>
+          <Toggle label={t('settings.voiceOn')} checked={s.voiceOn} onChange={(voiceOn) => set({ voiceOn })} />
+          <div>
+            <p className="mb-2">{t('settings.voiceLang')}</p>
+            <Segmented
+              label={t('settings.voiceLang')}
+              value={s.voiceLang}
+              onChange={(v) => set({ voiceLang: v })}
+              options={(['app', 'en', 'bn'] as const).map((v) => ({ value: v, label: t(`settings.voiceLangs.${v}`) }))}
+            />
+          </div>
+          {s.voiceOn && !canSpeak(voiceLang) && <p className="text-sm text-muted">ℹ {t('settings.noVoice')}</p>}
+        </Card>
+
         <Card className="space-y-3">
           <h2 className="text-lg font-bold">{t('settings.data')}</h2>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              onClick={async () => {
+                downloadQtb(await exportProfiles([profile.id]), profile.name.replace(/[^\w-]+/g, '_') || 'profile');
+              }}
+            >
+              ⬇ {t('settings.exportData')}
+            </Button>
+            <Button onClick={() => fileInput.current?.click()}>⬆ {t('settings.importData')}</Button>
+            <input
+              ref={fileInput}
+              type="file"
+              accept=".qtb,application/json"
+              className="hidden"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (!f) return;
+                try {
+                  const n = await importQtb(await f.text());
+                  setDataMsg(t('settings.importOk', { n }));
+                } catch {
+                  setDataMsg(t('settings.importBad'));
+                }
+              }}
+            />
+          </div>
+          {dataMsg && <p role="status">{dataMsg}</p>}
+          {!profile.isGuest && (
+            <div>
+              <Button variant="danger" onClick={() => setResetOpen(true)}>
+                {t('settings.resetProgress')}
+              </Button>
+              <p className="mt-1 text-sm text-muted">{t('settings.resetHelp')}</p>
+            </div>
+          )}
           <p className="font-semibold">{t('settings.recentlyDeleted')}</p>
           {!deleted?.length ? (
             <p className="text-muted">{t('settings.nothing')}</p>
@@ -153,6 +248,33 @@ export default function Settings() {
           <p className="text-sm">{t('settings.credits')}</p>
         </Card>
       </div>
+      <Modal open={resetOpen} title={t('settings.resetProgress')} onClose={() => setResetOpen(false)}>
+        <p className="mb-3">{t('settings.resetConfirm', { name: profile.name })}</p>
+        <input
+          className="mb-4 w-full rounded-xl border border-border bg-surface2 p-2"
+          value={resetName}
+          onChange={(e) => setResetName(e.target.value)}
+          aria-label={t('profiles.name')}
+        />
+        <div className="flex justify-end gap-3">
+          <Button onClick={() => setResetOpen(false)}>{t('common.cancel')}</Button>
+          <Button
+            variant="danger"
+            disabled={resetName.trim() !== profile.name}
+            onClick={async () => {
+              await resetProgress(profile.id);
+              setResetOpen(false);
+              setResetName('');
+            }}
+          >
+            {t('settings.resetProgress')}
+          </Button>
+        </div>
+      </Modal>
     </Page>
   );
+}
+
+function s0(v: 'app' | 'en' | 'bn', lang: 'en' | 'bn'): 'en' | 'bn' {
+  return v === 'app' ? lang : v;
 }

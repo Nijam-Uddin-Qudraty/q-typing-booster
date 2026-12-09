@@ -12,6 +12,8 @@ export function lessonTitle(lesson: LessonDef, t: TFunction): string {
   if (lesson.kind === 'guide') return t(`lessonTitles.${lesson.id}`);
   if (lesson.kind === 'words') return t('lessonTitles.words');
   if (lesson.kind === 'review') return t('lessonTitles.review');
+  if (lesson.kind === 'caps') return t(`lessonTitles.caps.${lesson.hand}`);
+  if (lesson.kind === 'text') return t(`lessonTitles.text.${lesson.variant}`);
   const names = lesson.newKeys.map((k) => keyName(k, t));
   return names.length === 2 ? t('keys.and', { a: names[0], b: names[1] }) : names.join(' ');
 }

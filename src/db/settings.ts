@@ -48,8 +48,17 @@ export function defaultSettings(device: DeviceSettings = loadDeviceSettings()): 
     reduceMotion: false,
     hints: 'auto',
     keySound: 'normal',
+    skin: 'classic',
     volume: { keys: 70, effects: 70, music: 30, voice: 90 },
     muteAll: false,
+    voiceOn: true,
+    voiceLang: 'app',
+    raceFingerHint: true,
+    engineSound: true,
+    lessonMusic: false,
+    roomName: '',
+    port: 7420,
+    updateCheck: true,
   };
 }
 
