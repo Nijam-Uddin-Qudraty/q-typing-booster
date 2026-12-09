@@ -82,7 +82,10 @@ export function GuideLesson({ lesson, profile }: { lesson: LessonDef; profile: P
         }
         return;
       }
-      if (e.code === step.code) {
+      // Match the physical key; fall back to the character for keyboards that send no key code.
+      const want = KEY_BY_CODE[step.code]!.base;
+      const noCode = !e.code || e.code === 'Unidentified';
+      if (e.code === step.code || (noCode && e.key.toLowerCase() === want)) {
         audio.key(step.code === 'Space' ? 'space' : 'letter');
         void advance();
       } else if (e.key.length === 1) {

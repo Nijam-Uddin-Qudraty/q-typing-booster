@@ -307,7 +307,7 @@ function LessonRun({
       : t(lesson.kind === 'words' ? 'lesson.wordsIntro' : 'lesson.reviewIntro');
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-4 px-4 py-4">
+    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-3 px-4 py-3">
       {/* Top bar: always shows WPM and accuracy */}
       <header className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" onClick={() => navigate('/learn')} aria-label={t('common.back')}>
@@ -352,7 +352,7 @@ function LessonRun({
       </ol>
 
       {/* Instruction */}
-      <div className="flex items-start gap-3 rounded-2xl border border-border bg-surface/80 p-4">
+      <div className="flex items-start gap-3 rounded-2xl border border-border bg-surface/80 px-4 py-3">
         <span className="text-2xl" aria-hidden="true">
           ☝️
         </span>
@@ -360,7 +360,7 @@ function LessonRun({
       </div>
 
       {/* Text */}
-      <div className="relative flex min-h-36 flex-col items-center justify-center rounded-2xl border border-border bg-surface/60 px-4 py-6">
+      <div className="relative flex min-h-28 flex-col items-center justify-center rounded-2xl border border-border bg-surface/60 px-4 py-4">
         {phase === 'intro' ? (
           <IntroPrompt
             stageKey={showingIntroKey}

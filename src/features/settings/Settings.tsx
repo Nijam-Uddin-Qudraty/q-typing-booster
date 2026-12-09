@@ -8,7 +8,7 @@ import { Avatar } from '../../ui/Avatar';
 import { Button, Card, Page, Segmented, Toggle } from '../../ui/kit';
 import { RECENTLY_DELETED_DAYS } from '../../config/game';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 export default function Settings() {
   const { t, i18n } = useTranslation();

@@ -248,7 +248,7 @@ export function KeyboardView({
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="mx-auto block h-auto w-full select-none"
-        style={{ maxHeight: 'max(14rem, 46dvh)' }}
+        style={{ maxHeight: 'max(12rem, calc(100dvh - 25rem))' }}
         role="img"
         aria-label={t('keys.keyboard')}
       >

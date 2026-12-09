@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Q Typing Booster",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "com.qudraty.typingbooster",
   "build": {
     "frontendDist": "../dist",
@@ -14,10 +14,11 @@
       {
         "label": "main",
         "title": "Q Typing Booster",
-        "width": 1280,
-        "height": 820,
+        "width": 1200,
+        "height": 720,
         "minWidth": 900,
-        "minHeight": 600,
+        "minHeight": 560,
+        "maximized": true,
         "resizable": true,
         "center": true
       }
