@@ -8,7 +8,7 @@ import { LanHost, localAddresses, type RoomInfo } from '../../../engine/net/LanH
 import { deviceClientId } from '../../../engine/net/discovery';
 import { openSystemSettings, isWindows } from '../../../engine/platform/files';
 import { canHost } from '../../../engine/platform';
-import { canCreateHotspot, multicastLock, startHotspot, stopHotspot, type HotspotInfo } from '../../../engine/platform/hotspot';
+import { canCreateHotspot, keepHostAlive, multicastLock, startHotspot, stopHotspot, type HotspotInfo } from '../../../engine/platform/hotspot';
 import { RaceClient } from '../../../engine/race/RaceClient';
 import type { RoomSettings, RoomState } from '../../../engine/race/protocol';
 import { levelFromXp } from '../../../engine/progress/levels';
@@ -46,6 +46,7 @@ export default function HostRoom() {
     () => () => {
       void roomRef.current?.lan.close();
       void multicastLock(false);
+      void keepHostAlive(false);
       if (wifiRef.current) void stopHotspot();
     },
     [],
@@ -109,6 +110,7 @@ export default function HostRoom() {
       return;
     }
     setRoom({ lan, me });
+    void keepHostAlive(true, { title: t('app.name'), text: t('lan.hostingNotice'), channel: t('lan.hostingChannel') });
     setStage('room');
   };
 
@@ -213,6 +215,7 @@ export default function HostRoom() {
         onClose={() => {
           void room.lan.close();
           void multicastLock(false);
+          void keepHostAlive(false);
           if (wifi) void stopHotspot();
           setRoom(null);
           setWifi(null);

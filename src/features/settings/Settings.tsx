@@ -13,6 +13,7 @@ import { Avatar } from '../../ui/Avatar';
 import { Button, Card, Modal, Page, Segmented, Toggle } from '../../ui/kit';
 import { RECENTLY_DELETED_DAYS } from '../../config/game';
 import { APP_VERSION } from '../../config/version';
+import { InstallAppCard } from '../pwa/PwaUpdate';
 
 const VERSION = APP_VERSION;
 
@@ -239,6 +240,8 @@ export default function Settings() {
             </ul>
           )}
         </Card>
+
+        <InstallAppCard />
 
         <Card className="space-y-2 text-muted">
           <h2 className="text-lg font-bold text-text">{t('settings.about')}</h2>

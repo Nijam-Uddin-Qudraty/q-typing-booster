@@ -1,13 +1,51 @@
-import { defineConfig } from 'vitest/config';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import pkg from './package.json' with { type: 'json' };
+
+// Writes dist/sw.js with the list of every built file, so the website works offline (PHASES §6).
+function offlineServiceWorker(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'qtb-offline-service-worker',
+    apply: 'build',
+    configResolved(c) {
+      outDir = c.build.outDir;
+    },
+    closeBundle() {
+      const files: string[] = [];
+      const walk = (dir: string) => {
+        for (const name of readdirSync(dir)) {
+          const p = join(dir, name);
+          if (statSync(p).isDirectory()) walk(p);
+          // .woff2 is enough: every browser with offline support reads it, so plain .woff is skipped.
+          else if (!/\.(map|woff)$/.test(name) && name !== 'sw.js') files.push(p);
+        }
+      };
+      walk(outDir);
+      const hash = createHash('sha256');
+      const list = files
+        .map((p) => {
+          hash.update(readFileSync(p));
+          return './' + relative(outDir, p).replace(/\\/g, '/');
+        })
+        .sort();
+      const sw = readFileSync('pwa/sw.template.js', 'utf8')
+        .replace('__VERSION__', hash.digest('hex').slice(0, 12))
+        .replace('__FILES__', JSON.stringify(list));
+      writeFileSync(join(outDir, 'sw.js'), sw);
+    },
+  };
+}
 
 // Relative base so the same build works on GitHub Pages, inside Tauri,
 // and when a host app serves it at http://<ip>:7420/.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), offlineServiceWorker()],
   // The one place the app version comes from: package.json.
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   server: { port: 5173, strictPort: true },

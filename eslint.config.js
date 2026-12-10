@@ -16,4 +16,6 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
+  // The website's service worker template (filled in at build time).
+  { files: ['pwa/**/*.js'], languageOptions: { globals: { ...globals.serviceworker, __FILES__: 'readonly' } } },
 );

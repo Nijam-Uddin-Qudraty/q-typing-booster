@@ -30,3 +30,9 @@ export function wifiQrText(ssid: string, password: string): string {
   const esc = (s: string) => s.replace(/([\\;,:"])/g, '\\$1');
   return `WIFI:T:WPA;S:${esc(ssid)};P:${esc(password)};;`;
 }
+
+/** Android: a foreground service with the notification "Hosting a race" keeps the room alive (ARCHITECTURE §5.5). */
+export function keepHostAlive(on: boolean, texts?: { title: string; text: string; channel: string }): Promise<void> {
+  if (detectPlatform() !== 'android') return Promise.resolve();
+  return invoke<void>('plugin:hotspot|hosting', { on, ...(texts ?? { title: '', text: '', channel: '' }) }).catch(() => {});
+}

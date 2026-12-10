@@ -18,6 +18,7 @@ import ConnectionHelp from '../features/race/lan/ConnectionHelp';
 import { useApp, useProfile, useSettings } from '../stores/app';
 import { Card, Page } from '../ui/kit';
 import { SettingsApplier } from './SettingsApplier';
+import { PwaUpdate } from '../features/pwa/PwaUpdate';
 import { KeyboardWatcher } from '../features/keyboard/KeyboardWatcher';
 
 function RequireProfile({ children }: { children: ReactNode }) {
@@ -76,6 +77,7 @@ export default function App() {
     <MotionConfig reducedMotion={settings.reduceMotion ? 'always' : 'user'}>
       <SettingsApplier />
       <KeyboardWatcher />
+      <PwaUpdate />
       <RouterProvider router={router} />
     </MotionConfig>
   );

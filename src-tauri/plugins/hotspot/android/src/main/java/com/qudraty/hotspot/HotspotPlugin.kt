@@ -3,18 +3,28 @@ package com.qudraty.hotspot
 import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import app.tauri.PermissionState
 import app.tauri.annotation.Command
+import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.Permission
 import app.tauri.annotation.PermissionCallback
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+
+@InvokeArg
+class HostingArgs {
+    var on: Boolean = false
+    var title: String = ""
+    var text: String = ""
+    var channel: String = ""
+}
 
 /** A private hotspot for nearby races, and the multicast lock mDNS needs (ARCHITECTURE §5.5). */
 @TauriPlugin(
@@ -98,6 +108,26 @@ class HotspotPlugin(private val activity: Activity) : Plugin(activity) {
             invoke.reject("PERMISSION")
         } catch (e: IllegalStateException) {
             invoke.reject("FAILED")
+        }
+    }
+
+    /** Starts or stops the foreground service that keeps a hosted room alive. Texts come translated from the app. */
+    @Command
+    fun hosting(invoke: Invoke) {
+        val args = invoke.parseArgs(HostingArgs::class.java)
+        val intent = Intent(activity, HostingService::class.java)
+        try {
+            if (args.on) {
+                intent.putExtra("title", args.title)
+                intent.putExtra("text", args.text)
+                intent.putExtra("channel", args.channel)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) activity.startForegroundService(intent) else activity.startService(intent)
+            } else {
+                activity.stopService(intent)
+            }
+            invoke.resolve(JSObject())
+        } catch (e: Exception) {
+            invoke.reject(e.message ?: "FAILED")
         }
     }
 

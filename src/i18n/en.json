@@ -773,7 +773,9 @@
     "scanButton": "Scan QR code",
     "cameraNeeded": "The camera is needed to scan the code.",
     "badQr": "That is not a game code. Scan the “Join game” QR code.",
-    "scanFailed": "Could not scan. Try again, or type the address."
+    "scanFailed": "Could not scan. Try again, or type the address.",
+    "hostingNotice": "Hosting a race. Keep this app open.",
+    "hostingChannel": "Hosting races"
   },
   "keyboard": {
     "connected": "Keyboard connected: {{name}}{{how}}. Ready!",
@@ -793,5 +795,13 @@
       "btTitle": "Bluetooth keyboard",
       "bt": "Turn the keyboard on and put it in pairing mode. On your phone, open Bluetooth settings and tap the keyboard's name."
     }
+  },
+  "pwa": {
+    "updateReady": "A new version is ready.",
+    "reload": "Reload",
+    "installTitle": "Install the app",
+    "installText": "Put Q Typing Booster on your home screen or desktop. It opens in its own window and works without internet.",
+    "install": "Install",
+    "iosHint": "On iPhone or iPad: tap the Share button, then “Add to Home Screen”."
   }
 }

@@ -368,8 +368,11 @@ function LessonRun({
           </p>
           <h1 className="truncate text-lg font-bold">{lessonTitle(lesson, t)}</h1>
         </div>
-        <Stat label={t('lesson.wpm')} value={session.wpm ?? '—'} />
-        <Stat label={t('lesson.acc')} value={session.accuracy === null ? '—' : `${session.accuracy}%`} />
+        {/* On phones the numbers go to their own row so the title has room. */}
+        <div className="order-last flex w-full gap-3 sm:order-none sm:w-auto">
+          <Stat label={t('lesson.wpm')} value={session.wpm ?? '—'} />
+          <Stat label={t('lesson.acc')} value={session.accuracy === null ? '—' : `${session.accuracy}%`} />
+        </div>
         <Button
           variant="ghost"
           onClick={() => void updateSettings(profile.id, { muteAll: !settings.muteAll })}
