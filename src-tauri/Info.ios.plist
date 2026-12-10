@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into the iOS app's Info.plist by Tauri (ARCHITECTURE §5.3). -->
+<plist version="1.0">
+<dict>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Find and join typing races on your local network.</string>
+  <key>NSBonjourServices</key>
+  <array>
+    <string>_qtb._tcp</string>
+  </array>
+  <key>NSCameraUsageDescription</key>
+  <string>Scan the QR code on the host's screen to join a race.</string>
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsLocalNetworking</key>
+    <true/>
+  </dict>
+</dict>
+</plist>

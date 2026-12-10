@@ -1,8 +1,9 @@
 // A LAN room (ARCHITECTURE §5.1): RoomHost runs here, the Rust server relays the sockets.
 // The host's own player connects in memory, everyone else through `net://` events.
 import type { ClientTransport } from '../race/RaceClient';
-import type { HostMsg, RoomSettings } from '../race/protocol';
+import { PROTOCOL, type HostMsg, type RoomSettings } from '../race/protocol';
 import { RoomHost, type HostTransport } from '../race/RoomHost';
+import { detectPlatform } from '../platform/keyboard';
 import { tauriBridge, type Bridge } from './bridge';
 
 export interface LocalAddr {
@@ -36,8 +37,18 @@ export class LanHost {
   private lastInfo = '';
   private open = false;
 
-  constructor(o: { settings: RoomSettings; makeText: (s: RoomSettings) => string; bridge?: Bridge; onLog?: (m: string) => void }) {
+  /** iPhones/iPads announce the room with Bonjour in the Swift plugin (ARCHITECTURE §5.3). */
+  private readonly bonjour: boolean;
+
+  constructor(o: {
+    settings: RoomSettings;
+    makeText: (s: RoomSettings) => string;
+    bridge?: Bridge;
+    onLog?: (m: string) => void;
+    bonjour?: boolean;
+  }) {
     this.bridge = o.bridge ?? tauriBridge;
+    this.bonjour = o.bonjour ?? detectPlatform() === 'ios';
     const transport: HostTransport = {
       send: (connId, msg) => this.sendTo(connId, msg),
       broadcast: (msg) => {
@@ -98,6 +109,13 @@ export class LanHost {
     this.addresses = r.addresses;
     this.lastInfo = JSON.stringify(info);
     this.open = true;
+    this.publish(info);
+  }
+
+  private publish(info: RoomInfo): void {
+    if (!this.bonjour) return;
+    const txt = { room: info.roomName, host: info.hostName, players: String(info.players), max: String(info.maxPlayers), proto: String(PROTOCOL) };
+    void this.bridge.invoke('plugin:hotspot|publish', { name: info.roomName || info.hostName, port: this.port, txt }).catch(() => {});
   }
 
   /** Keeps /api/info, mDNS and the beacon up to date (player count, state). */
@@ -106,6 +124,7 @@ export class LanHost {
     if (!this.open || s === this.lastInfo) return;
     this.lastInfo = s;
     void this.bridge.invoke('net_update_info', { info }).catch(() => {});
+    this.publish(info);
   }
 
   async refreshAddresses(): Promise<LocalAddr[]> {
@@ -119,6 +138,7 @@ export class LanHost {
         .invoke('net_broadcast', { text: JSON.stringify({ t: 'error', code: 'HOST_LEFT', message: 'The host closed the room' }) })
         .catch(() => {});
     }
+    if (this.bonjour) void this.bridge.invoke('plugin:hotspot|unpublish').catch(() => {});
     this.open = false;
     this.host.dispose();
     this.unlisten.forEach((u) => u());

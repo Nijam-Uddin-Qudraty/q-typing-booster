@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -58,12 +58,19 @@ export function GuideLesson({ lesson, profile }: { lesson: LessonDef; profile: P
   const [wrong, setWrong] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const step = steps[i];
+  // Refs, so two very fast key presses each move one step (the handler may not have re-rendered yet).
+  const iRef = useRef(0);
+  const doneRef = useRef(false);
 
   const advance = async () => {
-    if (i + 1 < steps.length) {
-      setI(i + 1);
+    const cur = iRef.current;
+    if (cur + 1 < steps.length) {
+      iRef.current = cur + 1;
+      setI(cur + 1);
       return;
     }
+    if (doneRef.current) return;
+    doneRef.current = true;
     setDone(true);
     audio.effect('complete');
     await saveLessonOutcome(profile, { lessonId: lesson.id, stars: 0, acc: 100, wpm: 0, passed: true });
@@ -74,7 +81,8 @@ export function GuideLesson({ lesson, profile }: { lesson: LessonDef; profile: P
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       if (e.key === 'Escape') return navigate('/learn');
       if (e.key.length === 1) e.preventDefault();
-      if (done || !step) return;
+      const step = steps[iRef.current];
+      if (doneRef.current || !step) return;
       if (step.kind === 'card') {
         if (e.code === 'Space' || e.key === 'Enter') {
           audio.effect('click');

@@ -23,6 +23,7 @@ Allowed licences: self-made, CC0, CC-BY or OFL.
 | File | Author | Source | Licence |
 |---|---|---|---|
 | `public/favicon.svg` (Q logo) | Q Typing Booster project | Self-made | MIT (self-made) |
+| App icons: `src-tauri/icons/*`, `public/icons/*` (website icons resized from `src-tauri/icons/icon.png`) | Q Typing Booster project | Self-made | MIT (self-made) |
 | On-screen keyboard and hands | Q Typing Booster project | Drawn in code: `src/features/learn/KeyboardView.tsx` | MIT (self-made) |
 | Avatars and icons | Unicode emoji, shown with the device's own emoji font | — | System font (not shipped) |
 

@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { MotionConfig } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { createHashRouter, Navigate, RouterProvider, useNavigate } from 'react-router';
@@ -9,17 +9,19 @@ import ChapterMap from '../features/learn/ChapterMap';
 import LessonRoute from '../features/learn/LessonPlayer';
 import Settings from '../features/settings/Settings';
 import Practice from '../features/practice/Practice';
-import Stats from '../features/stats/Stats';
-import RaceMenu from '../features/race/RaceMenu';
-import Garage from '../features/garage/Garage';
-import HostRoom from '../features/race/lan/HostRoom';
-import JoinRoom from '../features/race/lan/JoinRoom';
-import ConnectionHelp from '../features/race/lan/ConnectionHelp';
 import { useApp, useProfile, useSettings } from '../stores/app';
 import { Card, Page } from '../ui/kit';
 import { SettingsApplier } from './SettingsApplier';
 import { PwaUpdate } from '../features/pwa/PwaUpdate';
 import { KeyboardWatcher } from '../features/keyboard/KeyboardWatcher';
+
+// Races, the garage and stats load only when opened, so the app starts faster on slow phones.
+const Stats = lazy(() => import('../features/stats/Stats'));
+const RaceMenu = lazy(() => import('../features/race/RaceMenu'));
+const Garage = lazy(() => import('../features/garage/Garage'));
+const HostRoom = lazy(() => import('../features/race/lan/HostRoom'));
+const JoinRoom = lazy(() => import('../features/race/lan/JoinRoom'));
+const ConnectionHelp = lazy(() => import('../features/race/lan/ConnectionHelp'));
 
 function RequireProfile({ children }: { children: ReactNode }) {
   const id = useApp((s) => s.profileId);
@@ -43,7 +45,11 @@ function ComingSoon() {
   );
 }
 
-const guard = (el: ReactNode) => <RequireProfile>{el}</RequireProfile>;
+const guard = (el: ReactNode) => (
+  <RequireProfile>
+    <Suspense fallback={null}>{el}</Suspense>
+  </RequireProfile>
+);
 
 // The game QR opens http://<ip>:7420/?join=1 (ARCHITECTURE §5.3): go straight to Join.
 if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('join') && (!window.location.hash || window.location.hash === '#/')) {
@@ -64,8 +70,22 @@ const router = createHashRouter([
   { path: '/race', element: guard(<RaceMenu />) },
   { path: '/race/host', element: guard(<HostRoom />) },
   // Browsers that open the host's page may not have a player profile yet.
-  { path: '/race/join', element: <JoinRoom /> },
-  { path: '/race/help', element: <ConnectionHelp /> },
+  {
+    path: '/race/join',
+    element: (
+      <Suspense fallback={null}>
+        <JoinRoom />
+      </Suspense>
+    ),
+  },
+  {
+    path: '/race/help',
+    element: (
+      <Suspense fallback={null}>
+        <ConnectionHelp />
+      </Suspense>
+    ),
+  },
   { path: '/garage', element: guard(<Garage />) },
   { path: '/soon/:what', element: guard(<ComingSoon />) },
   { path: '*', element: <Navigate to="/" replace /> },

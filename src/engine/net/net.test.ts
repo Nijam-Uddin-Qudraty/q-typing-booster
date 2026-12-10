@@ -230,3 +230,38 @@ describe('teacher CSV', () => {
     expect(formatTime(9_050)).toBe('0:09.1');
   });
 });
+
+describe('iPhone/iPad discovery with Bonjour (ARCHITECTURE §5.3)', () => {
+  it('merges Bonjour rooms with the Rust list, one per address', async () => {
+    const { listRooms } = await import('./discovery');
+    const room = { ip: '192.168.1.5', port: 7420, room: 'Class', host: 'Ms A', players: 1, max: 8, proto: 1 };
+    const bridge = {
+      invoke: async (cmd: string) => {
+        if (cmd === 'discovery_list') return [room];
+        if (cmd === 'plugin:hotspot|browse') return { rooms: [room, { ...room, ip: '192.168.1.9', room: 'Other' }] };
+        return null;
+      },
+      listen: async () => () => {},
+    } as unknown as import('./bridge').Bridge;
+    const rooms = await listRooms(bridge, true);
+    expect(rooms.map((r) => r.ip)).toEqual(['192.168.1.5', '192.168.1.9']);
+  });
+
+  it('a host on iOS announces and withdraws the room', async () => {
+    const { LanHost } = await import('./LanHost');
+    const calls: string[] = [];
+    const bridge = {
+      invoke: async (cmd: string) => {
+        calls.push(cmd);
+        if (cmd === 'net_start') return { port: 7420, addresses: [] };
+        return null;
+      },
+      listen: async () => () => {},
+    } as unknown as import('./bridge').Bridge;
+    const lan = new LanHost({ settings: {} as never, makeText: () => 'abc', bridge, bonjour: true });
+    await lan.start({ roomName: 'Room', hostName: 'Me', players: 1, maxPlayers: 8, state: 'lobby', appVersion: '0.4.0' });
+    await lan.close();
+    expect(calls).toContain('plugin:hotspot|publish');
+    expect(calls).toContain('plugin:hotspot|unpublish');
+  });
+});

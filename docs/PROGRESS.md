@@ -3,16 +3,22 @@
 The AI builder updates this file at the end of every session.
 
 ## Current phase
-**Phase 4 code done, version 0.4.0.** The Rust part is checked in the cloud only (no Rust on this PC). The Phase 4 checks with real devices are still to do. Phase 5 (Android) is next.
+**Phase 5 (Android) and Phase 6 (macOS, Linux, website) code written; version 0.4.0.** Rust, Kotlin and the app installers are built in the cloud only (no Rust or Android SDK on this PC). Checks with real devices (Phases 4–6) are still to do. iOS and Phase 7 polish are next.
 On 2026-12-10 the owner said: "do it faster and then finish the whole software". So Claude builds every remaining phase (2–7) without stopping for an owner try‑out after each one. This replaces the per‑phase gate in CLAUDE.md for now.
 The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/build-apps.yml`), because the owner's C: drive has only ~14 GB free. Rust and the Visual Studio Build Tools are **not** installed locally.
 
 ## Where things live
 - Public repository: https://github.com/Nijam-Uddin-Qudraty/q-typing-booster (branch `main`).
 - Commits use the GitHub noreply email (repo-local git config) so the owner's real email stays private.
-- Every push to `main` runs two jobs:
-  - **CI**: lint, typecheck, unit tests, build, e2e in Chromium.
-  - **Build apps**: makes the Windows installer (`Q Typing Booster_x.y.z_x64-setup.exe`, NSIS, per-user install) and attaches it to the run as an artifact.
+- Every push to `main` runs two workflows:
+  - **CI**: lint, typecheck, unit tests, build, e2e in Chromium, and a `rust` job (clippy + cargo test).
+  - **Build apps** (`.github/workflows/build-apps.yml`), one artifact per platform:
+    - Windows `.exe` (NSIS, per-user) and `.msi`
+    - macOS universal `.dmg`
+    - Linux `.AppImage` and `.deb` (built on Ubuntu 22.04 so older Linux runs it)
+    - Android `.apk` (64‑bit and 32‑bit ARM). Signed with the owner's keystore if it is in GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`); otherwise a throwaway test key and the file name ends in `-TEST`.
+  - A tag `v*` also runs `website` (GitHub Pages) and `release` (a **draft** GitHub Release with every file). The website job can also be started by hand (Run workflow → tick "website").
+  - **Owner, once:** to let the website job publish, open repository Settings → Pages → Source: "GitHub Actions".
 - The `gh` CLI in the owner's own terminal is not signed in. Only Claude's shell is, and it has the `workflow` scope since 2026-12-09.
 
 ## Done
@@ -107,7 +113,41 @@ The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/bu
     - Locally: lint, typecheck, 108 unit tests and 9 e2e tests. The e2e tests include a browser joining a stand-in host on port 7420, and a teacher room with a stand-in Tauri IPC.
     - In the cloud: CI has a new `rust` job (clippy + cargo test).
 
+- **Phase 5: Android** (code done, cloud build being fixed, no real-device test yet)
+  - Keyboard detection, everywhere: `src/engine/platform/keyboard.ts` (Zustand store).
+    - Desktop apps: always "connected".
+    - Phones: the Kotlin `keyboard-detect` plugin, checked every 1.5 s and when the app comes back.
+    - Touch browsers: the first key press decides; on-screen keyboards send `keyCode 229` / empty `code`.
+  - `KeyboardGate` covers lessons, practice and races when no keyboard is found. Its messages cover: a keyboard was unplugged, iPhone, no OTG, Bluetooth off, plus "How to connect" help. A 3 s "Keyboard connected" toast appears on phones. Races tell the host about the keyboard.
+  - `src-tauri/plugins/keyboard-detect` (Kotlin): `status` (physical keyboard, name, USB/Bluetooth, OTG support, Bluetooth on) and `bluetooth` (opens Bluetooth settings).
+  - `src-tauri/plugins/hotspot` (Kotlin):
+    - `start`/`stop`: LocalOnlyHotspot (no internet, no mobile data). Asks for NEARBY_WIFI_DEVICES on Android 13+, location on 8–12.
+    - `lock`/`unlock`: the multicast lock mDNS needs.
+    - `hosting`: a foreground service with the notice "Hosting a race" (texts come translated from the app).
+  - Host on Android: "Create hotspot" when there is no network. The join card then shows a Wi‑Fi QR (step 1) and the game QR (step 2).
+  - Join on phones: a big "Scan QR code" button (`@tauri-apps/plugin-barcode-scanner`, named in ARCHITECTURE).
+  - Phone layouts: Playwright checks every screen at 375×812 and 812×375 for sideways scrolling, plus a race in landscape. The lesson header puts speed/accuracy on their own row on phones.
+  - Android build in CI: `tauri android init --ci` on each run, cleartext HTTP allowed (LAN races use `http://` and `ws://`), plugins compile against SDK 36.
+- **Phase 6: desktop builds, website, releases** (code done, not yet tried on a Mac or Linux PC)
+  - macOS and Linux jobs in Build apps (see "Where things live").
+  - Website offline support with no new library: `vite.config.ts` writes `dist/sw.js` from `pwa/sw.template.js` with the list of every built file (~1.7 MB). Tested: after one visit the site reloads and opens a lesson with the network off.
+  - `public/manifest.webmanifest` and icons made from the app icon (`public/icons/`). The website asks for persistent storage. Settings has an "Install the app" card (an iPhone hint on Safari). An "A new version is ready → Reload" message appears when the website updates.
+  - Update check (ARCHITECTURE §8.5): apps only, once a day, GitHub Releases API. A notice on Home; desktop opens the download page, phones show the address. Settings → Updates switch. The app CSP allows `https://api.github.com`.
+    - Not yet done: the Tauri updater with `latest.json` for desktop. It needs a signing key, and making keys needs the owner's OK.
+  - i18next's console advert is turned off (`showSupportNotice: false`).
+
+- **iOS** (code done, cloud build not yet confirmed; nobody here has an iPhone build setup)
+  - `keyboard-detect/ios` (Swift): `GCKeyboard.coalesced`; `connection` is always "unknown"; `bluetooth` opens the app's settings page (iOS allows nothing else).
+  - `hotspot/ios` (Swift): Bonjour with `NetServiceBrowser`/`NetService`. `browse` returns found rooms (merged with the Rust list in `listRooms`), `publish`/`unpublish` announce a hosted room (`LanHost`).
+  - `src-tauri/Info.ios.plist`: local network and camera texts, `NSBonjourServices = _qtb._tcp`, local HTTP allowed. These texts are English only for now (iOS needs `InfoPlist.strings` files for Bangla).
+  - CI `ios` job: `tauri ios init --ci`, then `tauri ios build --no-sign` makes an unsigned `.ipa` (DECISIONS Q4).
+- **Phase 7 started**
+  - README: download table, install help for each system (SmartScreen, Gatekeeper, unknown apps), racing, privacy, how to release.
+  - Accessibility scan of the main screens: one `h1` each; every button, image and field has a name.
+  - Races, garage and stats load only when opened (React.lazy). The start-up script went from 982 KB to 856 KB.
+
 ## In progress
+- Getting the macOS, Linux, Android and iOS cloud builds green.
 - Phase 4 checks that need real devices (PHASES.md): two PCs, a phone browser, pulling the network, 10+ tabs in teacher mode, and a version mismatch.
 - Open question for the owner: races unlock after Chapter 4 (SPEC §8.1). That also hides Host for a teacher who never did the lessons. For now a teacher can pass the placement test (15 WPM skips chapters 0–4). Should teacher rooms always be open?
 
@@ -115,7 +155,12 @@ The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/bu
 1. **Owner:** try it. Run `npm run dev`, open http://localhost:5173, make a profile and do lessons 0.1 to 2.3.
 2. **Owner:** install the Windows app from the latest "Build apps" run's Artifacts and check that it opens. Because the app is unsigned, SmartScreen shows a warning: click More info → Run anyway.
 3. **Owner:** try a LAN race. Install 0.4.0 on two PCs on the same Wi‑Fi. On one: Race → Host → Open the room. On the other: Race → Join, or open the address in a browser.
-4. Phases 5–7: Android/macOS/Linux/iOS builds, website as a PWA, v1.0.
+4. **Owner:** try the Android test APK from the latest "Build apps" run (Artifacts → Q-Typing-Booster-Android). Allow "Install unknown apps" for your file manager. Test builds use a throwaway key, so uninstall the old one before installing a new one.
+5. **Owner decisions needed:**
+   - Make the Android release keystore (ARCHITECTURE §8.2) and back it up in two places. Claude can give the exact commands; the passwords must be chosen and kept by the owner.
+   - Turn on GitHub Pages (Settings → Pages → Source: GitHub Actions) when the website should go public.
+   - A Tauri updater key for desktop updates (optional; the simple update check works without it).
+6. Then iOS and Phase 7 (polish, README with screenshots, accessibility pass, v1.0.0 tag).
 
 ## Known issues
 - Keys pressed in the first moment after opening a lesson are ignored while the profile loads (about 50 ms). Real people won't notice. Tests wait for the screen first.
@@ -134,3 +179,4 @@ The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/bu
   - Rust: `axum` (ws), `tokio`, `mdns-sd`, `if-addrs`, `serde`, `serde_json`, `tauri-plugin-dialog`
   - The fs plugin is not used: Rust writes the chosen file itself (`save_text_file`).
 - The race track uses a 2D canvas instead of PixiJS (see Phase 3).
+- Phase 5–6 libraries, all named in ARCHITECTURE.md: `@tauri-apps/plugin-barcode-scanner` (JS) and `tauri-plugin-barcode-scanner` (Rust, phones only). The keyboard-detect and hotspot plugins are our own code. Offline support for the website is hand-written (no PWA library).

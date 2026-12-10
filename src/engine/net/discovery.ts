@@ -1,6 +1,7 @@
 // Finding and checking rooms (ARCHITECTURE §5.3, SPEC §11.2).
 import { z } from 'zod';
 import { isTauri } from '../platform';
+import { detectPlatform } from '../platform/keyboard';
 import { tauriBridge, type Bridge } from './bridge';
 
 export const DEFAULT_PORT = 7420;
@@ -28,11 +29,26 @@ export const hostInfoSchema = z.object({
 export type HostInfo = z.infer<typeof hostInfoSchema>;
 
 /** Rooms the app has found (mDNS + UDP beacon). The first call starts looking. */
-export function listRooms(bridge: Bridge = tauriBridge): Promise<FoundRoom[]> {
-  return bridge.invoke<FoundRoom[]>('discovery_list');
+/** Rooms seen on the network. iPhones/iPads also ask Bonjour in the Swift plugin (ARCHITECTURE §5.3). */
+export async function listRooms(bridge: Bridge = tauriBridge, bonjour = detectPlatform() === 'ios'): Promise<FoundRoom[]> {
+  if (!bonjour) return bridge.invoke<FoundRoom[]>('discovery_list');
+  const fromRust = bridge.invoke<FoundRoom[]>('discovery_list').catch(() => [] as FoundRoom[]);
+  const fromBonjour = bridge
+    .invoke<{ rooms: FoundRoom[] }>('plugin:hotspot|browse')
+    .then((r) => r.rooms)
+    .catch(() => [] as FoundRoom[]);
+  return mergeRooms([...(await fromRust), ...(await fromBonjour)]);
 }
 
-export function stopDiscovery(bridge: Bridge = tauriBridge): Promise<void> {
+/** One entry per host address and port. */
+export function mergeRooms(rooms: FoundRoom[]): FoundRoom[] {
+  const seen = new Map<string, FoundRoom>();
+  for (const r of rooms) if (!seen.has(`${r.ip}:${r.port}`)) seen.set(`${r.ip}:${r.port}`, r);
+  return [...seen.values()];
+}
+
+export function stopDiscovery(bridge: Bridge = tauriBridge, bonjour = detectPlatform() === 'ios'): Promise<void> {
+  if (bonjour) void bridge.invoke('plugin:hotspot|unbrowse').catch(() => {});
   return bridge.invoke<void>('discovery_stop').catch(() => {});
 }
 

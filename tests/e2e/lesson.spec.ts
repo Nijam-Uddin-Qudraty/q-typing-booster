@@ -21,12 +21,10 @@ test('a new learner can finish the guided lessons and lesson 1.1', async ({ page
   const card = page.getByTestId('press-to-start');
   const press = page.getByTestId('guide-press');
 
-  // 0.1: four posture cards, each continued with Space.
+  // 0.1: four posture cards, each continued with Space. Fast presses must each count.
   await expect(page).toHaveURL(/#\/learn\/0\.1$/);
-  for (let i = 0; i < 4; i++) {
-    await expect(card).toBeVisible();
-    await page.keyboard.press('Space');
-  }
+  await expect(card).toBeVisible();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Space');
   await page.getByTestId('next-lesson').click();
 
   // 0.2: bumps card, F, J, home-row card, then a s d f j k l ;

@@ -2,4 +2,7 @@
 
 [default]
 description = "Lets the app start a private hotspot and find rooms on the network."
-permissions = ["allow-start", "allow-stop", "allow-lock", "allow-unlock", "allow-hosting"]
+permissions = [
+  "allow-start", "allow-stop", "allow-lock", "allow-unlock", "allow-hosting",
+  "allow-browse", "allow-unbrowse", "allow-publish", "allow-unpublish",
+]
