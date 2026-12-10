@@ -22,7 +22,7 @@ function offlineServiceWorker(): Plugin {
           const p = join(dir, name);
           if (statSync(p).isDirectory()) walk(p);
           // .woff2 is enough: every browser with offline support reads it, so plain .woff is skipped.
-          else if (!/\.(map|woff)$/.test(name) && name !== 'sw.js') files.push(p);
+          else if (!/\.(map|woff)$/.test(name) && !['sw.js', '_headers', '_redirects'].includes(name)) files.push(p);
         }
       };
       walk(outDir);

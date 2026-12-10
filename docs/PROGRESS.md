@@ -19,6 +19,7 @@ The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/bu
     - Android `.apk` (64‑bit and 32‑bit ARM). Signed with the owner's keystore if it is in GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`); otherwise a throwaway test key and the file name ends in `-TEST`.
   - A tag `v*` also runs `website` (GitHub Pages) and `release` (a **draft** GitHub Release with every file). The website job can also be started by hand (Run workflow → tick "website").
   - GitHub Pages is on (owner approved 2026‑12‑10). Website: https://nijam-uddin-qudraty.github.io/q-typing-booster/ (first published by run 48532250554).
+  - Cloudflare Pages setup is prepared (`public/_headers`, `.node-version`; build `npm run build`, output `dist`). The owner connects the repository in the Cloudflare dashboard.
 - The `gh` CLI in the owner's own terminal is not signed in. Only Claude's shell is, and it has the `workflow` scope since 2026-12-09.
 
 ## Done
