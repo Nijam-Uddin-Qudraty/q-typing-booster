@@ -9,6 +9,7 @@ import { Avatar } from '../../ui/Avatar';
 import { Button, Card, KeyCap, ProgressBar } from '../../ui/kit';
 import { keyName, lessonTitle } from '../learn/lessonText';
 import { chapterComplete, currentLesson, useLessonProgress } from '../learn/progress';
+import { UpdateNotice } from '../pwa/UpdateNotice';
 
 export default function Home() {
   const { t } = useTranslation();
@@ -41,6 +42,7 @@ export default function Home() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6">
+      <UpdateNotice />
       <header className="mb-6 flex flex-wrap items-center gap-4">
         <Avatar index={profile.avatar} size={64} />
         <div className="min-w-48 flex-1">

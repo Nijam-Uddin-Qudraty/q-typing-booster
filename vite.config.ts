@@ -33,7 +33,9 @@ function offlineServiceWorker(): Plugin {
           return './' + relative(outDir, p).replace(/\\/g, '/');
         })
         .sort();
-      const sw = readFileSync('pwa/sw.template.js', 'utf8')
+      const template = readFileSync('pwa/sw.template.js', 'utf8');
+      hash.update(template);
+      const sw = template
         .replace('__VERSION__', hash.digest('hex').slice(0, 12))
         .replace('__FILES__', JSON.stringify(list));
       writeFileSync(join(outDir, 'sw.js'), sw);

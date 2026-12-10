@@ -803,5 +803,14 @@
     "installText": "Put Q Typing Booster on your home screen or desktop. It opens in its own window and works without internet.",
     "install": "Install",
     "iosHint": "On iPhone or iPad: tap the Share button, then “Add to Home Screen”."
+  },
+  "update": {
+    "title": "Updates",
+    "check": "Check for new versions",
+    "privacy": "Once a day the app asks GitHub if a new version is out. Nothing about you is sent. This is the app's only internet use.",
+    "available": "Version {{v}} is available.",
+    "download": "Download",
+    "later": "Not now",
+    "address": "Open this address in your browser:"
   }
 }

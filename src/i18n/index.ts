@@ -9,6 +9,8 @@ void i18n.use(initReactI18next).init({
   lng: loadDeviceSettings().language,
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
+  // No promotional console message (CLAUDE.md: no ads).
+  showSupportNotice: false,
   returnNull: false,
 });
 

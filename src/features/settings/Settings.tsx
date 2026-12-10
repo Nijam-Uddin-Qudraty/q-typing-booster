@@ -14,6 +14,7 @@ import { Button, Card, Modal, Page, Segmented, Toggle } from '../../ui/kit';
 import { RECENTLY_DELETED_DAYS } from '../../config/game';
 import { APP_VERSION } from '../../config/version';
 import { InstallAppCard } from '../pwa/PwaUpdate';
+import { isTauri } from '../../engine/platform';
 
 const VERSION = APP_VERSION;
 
@@ -242,6 +243,14 @@ export default function Settings() {
         </Card>
 
         <InstallAppCard />
+
+        {isTauri() && (
+          <Card className="space-y-3">
+            <h2 className="text-lg font-bold">{t('update.title')}</h2>
+            <Toggle label={t('update.check')} checked={s.updateCheck} onChange={(updateCheck) => set({ updateCheck })} />
+            <p className="text-sm text-muted">{t('update.privacy')}</p>
+          </Card>
+        )}
 
         <Card className="space-y-2 text-muted">
           <h2 className="text-lg font-bold text-text">{t('settings.about')}</h2>

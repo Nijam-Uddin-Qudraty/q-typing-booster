@@ -1,4 +1,5 @@
-// Small helpers for the web side: saving a file the user picked, and opening system settings.
+// Small helpers for the web side: saving a file the user picked, opening system settings,
+// and opening the download page when a new version is out.
 
 /// Writes a results CSV or a backup (.qtb) to a path the user chose in the save dialog.
 #[tauri::command]
@@ -22,19 +23,38 @@ pub fn open_system_settings(page: String) -> Result<(), String> {
         "network" => "ms-settings:network-status",
         _ => return Err("Unknown settings page".into()),
     };
+    if !cfg!(windows) {
+        return Err("Not supported on this system".into());
+    }
     open_uri(uri)
 }
 
-#[cfg(windows)]
+/// The only web page the app opens: the newest release (ARCHITECTURE §8.5).
+const DOWNLOAD_PAGE: &str = "https://github.com/Nijam-Uddin-Qudraty/q-typing-booster/releases/latest";
+
+/// Opens the download page of the newest version in the normal web browser (desktop only).
+#[tauri::command]
+pub fn open_download_page() -> Result<(), String> {
+    open_uri(DOWNLOAD_PAGE)
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn open_uri(uri: &str) -> Result<(), String> {
-    std::process::Command::new("explorer")
+    let program = if cfg!(windows) {
+        "explorer"
+    } else if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    std::process::Command::new(program)
         .arg(uri)
         .spawn()
         .map(|_| ())
         .map_err(|e| e.to_string())
 }
 
-#[cfg(not(windows))]
+#[cfg(any(target_os = "android", target_os = "ios"))]
 fn open_uri(_uri: &str) -> Result<(), String> {
     Err("Not supported on this system".into())
 }

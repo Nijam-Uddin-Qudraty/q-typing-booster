@@ -27,6 +27,7 @@ pub fn run() {
             net::discovery::discovery_stop,
             files::save_text_file,
             files::open_system_settings,
+            files::open_download_page,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Q Typing Booster");

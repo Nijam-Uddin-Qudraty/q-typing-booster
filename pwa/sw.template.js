@@ -31,8 +31,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
     // The app uses #/ routes, so every page is index.html.
-    event.respondWith(caches.match(INDEX).then((hit) => hit || fetch(req)));
+    event.respondWith(caches.match(INDEX, { ignoreVary: true }).then((hit) => hit || fetch(req)));
     return;
   }
-  event.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req)));
+  // ignoreVary: servers may send "Vary: Origin", and module scripts are requested with an Origin header.
+  event.respondWith(caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(req)));
 });

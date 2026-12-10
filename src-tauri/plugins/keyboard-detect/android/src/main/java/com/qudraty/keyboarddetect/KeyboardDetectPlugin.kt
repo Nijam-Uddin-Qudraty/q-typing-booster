@@ -47,7 +47,7 @@ class KeyboardDetectPlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun status(invoke: Invoke) {
         val result = JSObject()
-        val keyboards = InputDevice.getDeviceIds().mapNotNull { InputDevice.getDevice(it) }.filter { isPhysicalKeyboard(it) }
+        val keyboards = InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }.filter { isPhysicalKeyboard(it) }
         val bluetooth = bluetoothOn()
         result.put("otgSupported", activity.packageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST))
         if (bluetooth != null) result.put("bluetoothOn", bluetooth)
