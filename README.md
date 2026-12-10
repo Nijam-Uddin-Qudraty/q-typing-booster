@@ -90,6 +90,8 @@ npm run test:e2e
 
 Push a tag like `v1.0.0`. GitHub Actions builds every app and creates a **draft** release. Check it, then publish it by hand.
 
+The Android app is signed with the owner's release key. It is kept in four GitHub Secrets (Settings → Secrets and variables → Actions): `ANDROID_KEYSTORE_BASE64` (the key file as Base64 text), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Without them the build uses a throwaway test key, and the file name ends in `-TEST`. Keep the key file and its password backed up in two safe places. If the key is lost, phones can't update the app: people have to uninstall it and install it again.
+
 ### Documents
 
 - `docs/SPEC.md`: what the app does
