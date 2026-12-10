@@ -113,7 +113,7 @@ The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/bu
     - Locally: lint, typecheck, 108 unit tests and 9 e2e tests. The e2e tests include a browser joining a stand-in host on port 7420, and a teacher room with a stand-in Tauri IPC.
     - In the cloud: CI has a new `rust` job (clippy + cargo test).
 
-- **Phase 5: Android** (code done, cloud build being fixed, no real-device test yet)
+- **Phase 5: Android** (code done, cloud build green, no real-device test yet)
   - Keyboard detection, everywhere: `src/engine/platform/keyboard.ts` (Zustand store).
     - Desktop apps: always "connected".
     - Phones: the Kotlin `keyboard-detect` plugin, checked every 1.5 s and when the app comes back.
@@ -136,7 +136,7 @@ The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/bu
     - Not yet done: the Tauri updater with `latest.json` for desktop. It needs a signing key, and making keys needs the owner's OK.
   - i18next's console advert is turned off (`showSupportNotice: false`).
 
-- **iOS** (code done, cloud build not yet confirmed; nobody here has an iPhone build setup)
+- **iOS** (code done, cloud build green on 2026-12-10; not tried on an iPhone)
   - `keyboard-detect/ios` (Swift): `GCKeyboard.coalesced`; `connection` is always "unknown"; `bluetooth` opens the app's settings page (iOS allows nothing else).
   - `hotspot/ios` (Swift): Bonjour with `NetServiceBrowser`/`NetService`. `browse` returns found rooms (merged with the Rust list in `listRooms`), `publish`/`unpublish` announce a hosted room (`LanHost`).
   - `src-tauri/Info.ios.plist`: local network and camera texts, `NSBonjourServices = _qtb._tcp`, local HTTP allowed. These texts are English only for now (iOS needs `InfoPlist.strings` files for Bangla).
@@ -147,7 +147,7 @@ The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/bu
   - Races, garage and stats load only when opened (React.lazy). The start-up script went from 982 KB to 856 KB.
 
 ## In progress
-- Getting the macOS, Linux, Android and iOS cloud builds green.
+- All cloud builds are green (run 48492289948): Windows 7 MB, macOS 7 MB, Linux 82 MB (AppImage + deb), Android 9 MB, iOS 4 MB. None is tested on real hardware yet.
 - Phase 4 checks that need real devices (PHASES.md): two PCs, a phone browser, pulling the network, 10+ tabs in teacher mode, and a version mismatch.
 - Open question for the owner: races unlock after Chapter 4 (SPEC §8.1). That also hides Host for a teacher who never did the lessons. For now a teacher can pass the placement test (15 WPM skips chapters 0–4). Should teacher rooms always be open?
 
