@@ -45,9 +45,9 @@ mod tests {
 
     #[test]
     fn only_csv_and_qtb_files() {
-        assert!(allowed_extension("C:\Users\me\results.csv"));
+        assert!(allowed_extension(r"C:\Users\me\results.csv"));
         assert!(allowed_extension("/home/me/backup.QTB"));
-        assert!(!allowed_extension("C:\Windows\system.ini"));
+        assert!(!allowed_extension(r"C:\Windows\system.ini"));
         assert!(!allowed_extension("notes.csv.exe"));
     }
 }

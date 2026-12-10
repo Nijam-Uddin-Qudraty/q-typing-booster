@@ -760,5 +760,24 @@
       "mistakes": "Mistakes",
       "dnf": "DNF"
     }
+  },
+  "keyboard": {
+    "connected": "Keyboard connected: {{name}}{{how}}. Ready!",
+    "aKeyboard": "keyboard",
+    "disconnected": "Keyboard disconnected. Reconnect to continue.",
+    "webVirtual": "This needs a physical keyboard. Connect a Bluetooth or USB keyboard.",
+    "noneOtg": "Connect a keyboard to start. Plug in a USB keyboard with an OTG adapter, or pair a Bluetooth keyboard.",
+    "noOtg": "Your phone doesn't support USB keyboards. Pair a Bluetooth keyboard instead.",
+    "bluetoothOff": "Bluetooth is off. Turn it on to pair a keyboard.",
+    "noneIos": "Connect a keyboard to start. Pair a Bluetooth keyboard, or plug in a USB keyboard (older iPhones need Apple's USB camera adapter).",
+    "turnOnBluetooth": "Turn on Bluetooth",
+    "bluetoothSettings": "Bluetooth settings",
+    "howToConnect": "How to connect",
+    "guide": {
+      "usbTitle": "USB keyboard",
+      "usb": "Plug an OTG adapter into your phone, then plug the keyboard into the adapter.",
+      "btTitle": "Bluetooth keyboard",
+      "bt": "Turn the keyboard on and put it in pairing mode. On your phone, open Bluetooth settings and tap the keyboard's name."
+    }
   }
 }

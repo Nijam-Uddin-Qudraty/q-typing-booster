@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { KeyboardGate } from '../keyboard/KeyboardGate';
+import { useKeyboard } from '../../engine/platform/keyboard';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { carDataUrl, DEFAULT_LOOK, findCar } from '../../content/cars';
@@ -77,6 +79,12 @@ export function RaceSession({
   const savedRound = useRef<string>('');
 
   useEffect(() => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)), [prefs]);
+
+  // Keyboard status goes to the host, so others see "⚠ keyboard" (SPEC §2.1).
+  const kbd = useKeyboard((k) => k.status.physical);
+  useEffect(() => {
+    if (kbd !== 'unknown' && roomType !== 'solo') client.keyboard(kbd === 'connected');
+  }, [kbd, client, roomType]);
 
   // New countdown → new text.
   const race = state.race;
@@ -271,6 +279,7 @@ export function RaceSession({
 
   return (
     <div className="flex h-full flex-col gap-3 p-3" onPaste={(e) => e.preventDefault()} onDrop={(e) => e.preventDefault()}>
+      <KeyboardGate />
       {gifts.length > 0 && profile && (
         <GiftBox profileId={profile.id} items={gifts} reduceMotion={settings.reduceMotion} onClose={() => setGifts([])} />
       )}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { KeyboardGate } from '../keyboard/KeyboardGate';
 import { useTranslation } from 'react-i18next';
 import { audio } from '../../engine/audio/AudioEngine';
 import { charInfo, requiredShift } from '../../engine/typing/fingerMap';
@@ -167,6 +168,7 @@ export function TypingRun({
 
   return (
     <div className="flex flex-col gap-3" onPaste={(e) => e.preventDefault()} onDrop={(e) => e.preventDefault()}>
+      <KeyboardGate />
       <div className="flex flex-wrap items-center justify-center gap-6 text-lg" data-testid="run-stats">
         {timeLimitMs && (
           <span>

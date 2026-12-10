@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { KeyboardGate } from '../keyboard/KeyboardGate';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
@@ -355,6 +356,7 @@ function LessonRun({
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-3 px-4 py-3">
+      <KeyboardGate />
       {/* Top bar: always shows WPM and accuracy */}
       <header className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" onClick={() => navigate('/learn')} aria-label={t('common.back')}>
