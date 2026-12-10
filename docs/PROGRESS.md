@@ -3,7 +3,7 @@
 The AI builder updates this file at the end of every session.
 
 ## Current phase
-**Phase 3 done (web).** Phase 4 (local network play) is next.
+**Phase 4 code done, version 0.4.0.** The Rust part is checked in the cloud only (no Rust on this PC). The Phase 4 checks with real devices are still to do. Phase 5 (Android) is next.
 On 2026-12-10 the owner said: "do it faster and then finish the whole software". So Claude builds every remaining phase (2–7) without stopping for an owner try‑out after each one. This replaces the per‑phase gate in CLAUDE.md for now.
 The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/build-apps.yml`), because the owner's C: drive has only ~14 GB free. Rust and the Visual Studio Build Tools are **not** installed locally.
 
@@ -81,13 +81,41 @@ The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/bu
   - The app version now comes only from `package.json`, through `__APP_VERSION__` in `vite.config.ts`.
   - Checks: lint, typecheck, 101 unit tests and 7 e2e tests pass.
 
+- 2026-12-10: Phase 4 (local network play), version 0.4.0:
+  - Rust (`src-tauri/src/net/`):
+    - axum server on port 7420 (or 7421–7430). It serves the bundled web app to browsers, plus `/api/info` (with CORS) and `/ws`.
+    - Limits: 64 KB per message, 50 messages/s per connection, 41 connections.
+    - Commands: `net_start/stop/send/broadcast/close/update_info/addresses`, `discovery_list/stop`, `save_text_file` (.csv/.qtb only) and `open_system_settings` (Windows hotspot/network pages).
+    - Events: `net://open`, `net://msg` and `net://close`.
+    - Address choice (§5.2) and discovery (§5.3): mDNS `_qtb._tcp.local.` plus a UDP beacon on 7421.
+    - Rust unit tests: address choice, rate limit, beacon parsing, file types.
+  - TypeScript (`src/engine/net/`):
+    - `LanHost`: RoomHost plus the host's own player in memory, with other players reached through Rust.
+    - `WebSocketClientTransport`: when the network drops, it reconnects for 30 s and sends `hello` again with the same clientId. While offline it queues messages, keeping only the newest progress message.
+    - `discovery.ts`: address parsing, `/api/info` check, device clientId.
+    - A reconnect during a race keeps your typing: RaceClient ignores the repeated countdown.
+  - Screens:
+    - Host: first-time 3-card guide → room name + Normal/Teacher (+ "Race too") → lobby. The lobby has a QR code, the address, other addresses, players (ready ✓ / ⏳ / ⚠ disconnected, kick), settings, lock room and Start. The screen stays awake.
+    - No network: Windows gets an "Open hotspot settings" button; other platforms get a short guide.
+    - Join: in the app, rooms found every 2 s, "Enter address" with "Test connection", and "Not seeing the room?" after 5 s. In a browser on the host's page (`?join=1`): name, car and colour, then the lobby. On the website: type the address, which opens the host's page.
+    - Player lobby with Ready. Late joiners watch the race. The results screen has "Ready for next".
+    - Connection help checklist (SPEC §11.3).
+    - Teacher dashboard: track, a live table (progress, WPM, accuracy, status), Start/End, lock, test mode, kick, and "Save results (CSV)". The CSV is UTF‑8 with BOM so Excel shows Bangla, and it guards against formulas.
+  - Windows installer hook (`src-tauri/windows/hooks.nsh`) adds or removes a firewall rule for Private networks. The app installs per user, so this only works when the installer runs as admin. Otherwise Windows shows its own "Allow access?" prompt the first time a room opens.
+  - CSP now allows `ws:` and `http:` connections, so the app can reach hosts on the LAN.
+  - Checks:
+    - Locally: lint, typecheck, 108 unit tests and 9 e2e tests. The e2e tests include a browser joining a stand-in host on port 7420, and a teacher room with a stand-in Tauri IPC.
+    - In the cloud: CI has a new `rust` job (clippy + cargo test).
+
 ## In progress
-Phase 4: local network play (Rust server, join from a browser, lobby).
+- Phase 4 checks that need real devices (PHASES.md): two PCs, a phone browser, pulling the network, 10+ tabs in teacher mode, and a version mismatch.
+- Open question for the owner: races unlock after Chapter 4 (SPEC §8.1). That also hides Host for a teacher who never did the lessons. For now a teacher can pass the placement test (15 WPM skips chapters 0–4). Should teacher rooms always be open?
 
 ## Next steps
 1. **Owner:** try it. Run `npm run dev`, open http://localhost:5173, make a profile and do lessons 0.1 to 2.3.
 2. **Owner:** install the Windows app from the latest "Build apps" run's Artifacts and check that it opens. Because the app is unsigned, SmartScreen shows a warning: click More info → Run anyway.
-3. Phases 4–7: LAN server (Rust), Android/macOS/Linux/iOS builds, website as a PWA, v1.0.
+3. **Owner:** try a LAN race. Install 0.4.0 on two PCs on the same Wi‑Fi. On one: Race → Host → Open the room. On the other: Race → Join, or open the address in a browser.
+4. Phases 5–7: Android/macOS/Linux/iOS builds, website as a PWA, v1.0.
 
 ## Known issues
 - Keys pressed in the first moment after opening a lesson are ignored while the profile loads (about 50 ms). Real people won't notice. Tests wait for the screen first.
@@ -101,3 +129,8 @@ Phase 4: local network play (Rust server, join from a browser, lobby).
 - `@fontsource/*` packages for the four fonts named in SPEC §13
 - `zod` (named in ARCHITECTURE.md), used for `.qtb` import now and for network messages later.
 - npm is used instead of pnpm, because pnpm was not installed. The docs are updated.
+- Phase 4 libraries, all named in ARCHITECTURE.md:
+  - JS: `@tauri-apps/api`, `@tauri-apps/plugin-dialog`, `qrcode` (+ `@types/qrcode`)
+  - Rust: `axum` (ws), `tokio`, `mdns-sd`, `if-addrs`, `serde`, `serde_json`, `tauri-plugin-dialog`
+  - The fs plugin is not used: Rust writes the chosen file itself (`save_text_file`).
+- The race track uses a 2D canvas instead of PixiJS (see Phase 3).

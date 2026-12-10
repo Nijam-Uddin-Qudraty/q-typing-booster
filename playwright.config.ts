@@ -11,10 +11,19 @@ export default defineConfig({
     channel: process.env.PW_CHANNEL ?? 'msedge',
     viewport: { width: 1280, height: 800 },
   },
-  webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5173',
-    reuseExistingServer: true,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: 'npm run dev',
+      url: 'http://localhost:5173',
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
+    // Pretends to be a host app's page (http://<ip>:7420) for the browser-join test.
+    {
+      command: 'npx vite --port 7420 --strictPort',
+      url: 'http://localhost:7420',
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
+  ],
 });

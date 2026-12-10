@@ -29,6 +29,8 @@ export const roomSettingsSchema = z.object({
   teacher: z.boolean().optional(),
   locked: z.boolean().optional(),
   testMode: z.boolean().optional(),
+  /** Teacher rooms: the teacher races too (SPEC §8.8, off by default). */
+  hostRaces: z.boolean().optional(),
 });
 export type RoomSettings = z.infer<typeof roomSettingsSchema>;
 

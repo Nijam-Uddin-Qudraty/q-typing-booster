@@ -176,6 +176,8 @@ export class RaceClient {
         this.set({ room: m.room });
         break;
       case 'countdown':
+        // After a reconnect the host sends the same countdown again: keep the race going.
+        if (this.state.race && this.state.race.round === m.round && this.state.race.text === m.text) break;
         this.lastSentI = -1;
         this.set({
           race: {

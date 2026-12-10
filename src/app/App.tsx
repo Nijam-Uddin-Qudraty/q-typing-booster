@@ -12,6 +12,9 @@ import Practice from '../features/practice/Practice';
 import Stats from '../features/stats/Stats';
 import RaceMenu from '../features/race/RaceMenu';
 import Garage from '../features/garage/Garage';
+import HostRoom from '../features/race/lan/HostRoom';
+import JoinRoom from '../features/race/lan/JoinRoom';
+import ConnectionHelp from '../features/race/lan/ConnectionHelp';
 import { useApp, useProfile, useSettings } from '../stores/app';
 import { Card, Page } from '../ui/kit';
 import { SettingsApplier } from './SettingsApplier';
@@ -40,6 +43,11 @@ function ComingSoon() {
 
 const guard = (el: ReactNode) => <RequireProfile>{el}</RequireProfile>;
 
+// The game QR opens http://<ip>:7420/?join=1 (ARCHITECTURE §5.3): go straight to Join.
+if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('join') && (!window.location.hash || window.location.hash === '#/')) {
+  window.location.hash = '#/race/join';
+}
+
 const router = createHashRouter([
   { path: '/', element: <ProfilePicker /> },
   { path: '/profiles/new', element: <ProfileEditor /> },
@@ -52,6 +60,10 @@ const router = createHashRouter([
   { path: '/practice/:mode', element: guard(<Practice />) },
   { path: '/stats', element: guard(<Stats />) },
   { path: '/race', element: guard(<RaceMenu />) },
+  { path: '/race/host', element: guard(<HostRoom />) },
+  // Browsers that open the host's page may not have a player profile yet.
+  { path: '/race/join', element: <JoinRoom /> },
+  { path: '/race/help', element: <ConnectionHelp /> },
   { path: '/garage', element: guard(<Garage />) },
   { path: '/soon/:what', element: guard(<ComingSoon />) },
   { path: '*', element: <Navigate to="/" replace /> },

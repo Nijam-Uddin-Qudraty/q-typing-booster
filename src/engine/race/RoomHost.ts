@@ -281,7 +281,7 @@ export class RoomHost {
   // ---------- race ----------
 
   private isWatcherSetting(p: RacePlayer): boolean {
-    return !!(this.settings.teacher && p.info.isHost);
+    return !!(this.settings.teacher && !this.settings.hostRaces && p.info.isHost);
   }
 
   private isWatcher(p: RacePlayer): boolean {

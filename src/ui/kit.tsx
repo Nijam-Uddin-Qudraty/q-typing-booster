@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
@@ -25,9 +25,13 @@ export function Button({
   );
 }
 
-export function Card({ className = '', children }: { className?: string; children: ReactNode }) {
+export function Card({
+  className = '',
+  children,
+  ...rest
+}: { className?: string; children: ReactNode } & Omit<HTMLAttributes<HTMLDivElement>, 'className' | 'children'>) {
   return (
-    <div className={`rounded-2xl border border-border bg-surface/90 p-5 backdrop-blur ${className}`}>
+    <div className={`rounded-2xl border border-border bg-surface/90 p-5 backdrop-blur ${className}`} {...rest}>
       {children}
     </div>
   );

@@ -96,6 +96,9 @@ export function RaceSession({
   }, []);
 
   const me = state.playerId;
+  const meInfo = state.room?.players.find((p) => p.id === me);
+  // Late joiners watch this race and join the next one (SPEC §8.4 rule 7).
+  const watching = roomType !== 'solo' && !!meInfo?.spectator && !!state.race;
   const msToGo = race ? race.goAtLocal - now : 0;
   const racing = state.room?.state === 'racing' || (state.room?.state === 'countdown' && msToGo <= 0);
   const results = state.results && race && state.results.round === race.round ? state.results : undefined;
@@ -134,7 +137,7 @@ export function RaceSession({
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const printable = e.key.length === 1;
       if (printable || e.key === 'Backspace' || e.key === 'Tab') e.preventDefault();
-      if (!typing || !race || results || e.repeat || e.isComposing) return;
+      if (!typing || !race || results || watching || e.repeat || e.isComposing) return;
       const ms = Date.now() - race.goAtLocal;
       if (ms < 0) return; // keys before GO are ignored
       if (typing.done) return;
@@ -280,6 +283,11 @@ export function RaceSession({
               ⏱ {t('race.endsIn', { s: Math.ceil(endsIn / 1000) })}
             </p>
           )}
+          {watching && !results && (
+            <p className="absolute inset-x-0 bottom-3 mx-auto w-fit rounded-xl bg-black/75 px-4 py-2 font-semibold text-white" role="status">
+              👀 {t('lan.watching')}
+            </p>
+          )}
           {results && !podiumDone && (
             <button type="button" className="absolute inset-0" onClick={() => setPodiumDone(true)} aria-label={t('race.skip')}>
               <Podium rows={results.rows.slice(0, 3)} nameOf={nameOf} imgOf={(id) => (playerOf(id) ? imgOf(playerOf(id)!) : '')} reduceMotion={settings.reduceMotion} />
@@ -307,6 +315,7 @@ export function RaceSession({
           onNextRound={onNextRound}
           onLeave={onLeave}
           onSettings={onSettings}
+          readyForNext={!canControl && !!meInfo?.ready}
         />
       ) : (
         <div className="flex flex-wrap items-center gap-3">
@@ -377,7 +386,9 @@ function Results({
   onNextRound,
   onLeave,
   onSettings,
+  readyForNext,
 }: {
+  readyForNext?: boolean;
   results: NonNullable<ClientState['results']>;
   me?: string;
   nameOf: (id: string) => string;
@@ -458,8 +469,8 @@ function Results({
               {t('race.nextRound')} {nextIn !== null ? `(${Math.max(0, nextIn)})` : ''}
             </Button>
           ) : (
-            <Button variant="primary" autoFocus onClick={onRaceAgain} data-testid="race-again">
-              ↻ {canControl ? t('race.raceAgain') : t('race.readyNext')}
+            <Button variant="primary" autoFocus disabled={readyForNext} onClick={onRaceAgain} data-testid="race-again">
+              {readyForNext ? `✓ ${t('lan.waitingHost')}` : `↻ ${canControl ? t('race.raceAgain') : t('race.readyNext')}`}
             </Button>
           )}
           {onSettings && <Button onClick={onSettings}>{t('race.changeSettings')}</Button>}
