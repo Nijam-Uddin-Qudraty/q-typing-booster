@@ -18,7 +18,7 @@ The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/bu
     - Linux `.AppImage` and `.deb` (built on Ubuntu 22.04 so older Linux runs it)
     - Android `.apk` (64‑bit and 32‑bit ARM). Signed with the owner's keystore if it is in GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`); otherwise a throwaway test key and the file name ends in `-TEST`.
   - A tag `v*` also runs `website` (GitHub Pages) and `release` (a **draft** GitHub Release with every file). The website job can also be started by hand (Run workflow → tick "website").
-  - **Owner, once:** to let the website job publish, open repository Settings → Pages → Source: "GitHub Actions".
+  - GitHub Pages is on (owner approved 2026‑12‑10). Website: https://nijam-uddin-qudraty.github.io/q-typing-booster/ (first published by run 48532250554).
 - The `gh` CLI in the owner's own terminal is not signed in. Only Claude's shell is, and it has the `workflow` scope since 2026-12-09.
 
 ## Done
@@ -158,7 +158,7 @@ The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/bu
 4. **Owner:** try the Android test APK from the latest "Build apps" run (Artifacts → Q-Typing-Booster-Android). Allow "Install unknown apps" for your file manager. Test builds use a throwaway key, so uninstall the old one before installing a new one.
 5. **Owner decisions needed:**
    - Make the Android release keystore (ARCHITECTURE §8.2) and back it up in two places. Claude gave the steps on 2026‑12‑10: install Microsoft OpenJDK 17 with winget; `keytool -genkeypair` (PKCS12, alias `qtb`, one password) into `%USERPROFILE%\QTB-keys\qtb-release.jks`, outside the project; copy it as Base64; add the four Secrets on GitHub. The owner chooses and keeps the password; it never goes into the chat. Done: the owner added the Secrets, and run 48526312395 made `Q-Typing-Booster_0.4.0_android.apk`, signed by `CN=Q Typing Booster` (the release key).
-   - Turn on GitHub Pages (Settings → Pages → Source: GitHub Actions) when the website should go public.
+   - Done 2026‑12‑10: GitHub Pages is on and the website is live.
    - A Tauri updater key for desktop updates (optional; the simple update check works without it).
 6. Then iOS and Phase 7 (polish, README with screenshots, accessibility pass, v1.0.0 tag).
 
