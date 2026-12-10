@@ -51,9 +51,9 @@ export interface Profile {
 export interface CarLook {
   version: number; // 1–3 (Mk I–III)
   paint: string;
-  finish: 'gloss' | 'matte' | 'metallic' | 'pearl';
-  decal: string;
-  underglow: string;
+  finish: 'gloss' | 'matte' | 'metallic' | 'chrome' | 'neon';
+  decal: string; // '' or a badge id
+  underglow: string; // '' or a colour
 }
 
 export type LessonStatus = 'passed' | 'review' | 'skipped';

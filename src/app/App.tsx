@@ -10,6 +10,8 @@ import LessonRoute from '../features/learn/LessonPlayer';
 import Settings from '../features/settings/Settings';
 import Practice from '../features/practice/Practice';
 import Stats from '../features/stats/Stats';
+import RaceMenu from '../features/race/RaceMenu';
+import Garage from '../features/garage/Garage';
 import { useApp, useProfile, useSettings } from '../stores/app';
 import { Card, Page } from '../ui/kit';
 import { SettingsApplier } from './SettingsApplier';
@@ -49,6 +51,8 @@ const router = createHashRouter([
   { path: '/practice', element: guard(<Practice />) },
   { path: '/practice/:mode', element: guard(<Practice />) },
   { path: '/stats', element: guard(<Stats />) },
+  { path: '/race', element: guard(<RaceMenu />) },
+  { path: '/garage', element: guard(<Garage />) },
   { path: '/soon/:what', element: guard(<ComingSoon />) },
   { path: '*', element: <Navigate to="/" replace /> },
 ]);

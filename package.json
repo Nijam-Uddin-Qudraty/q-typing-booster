@@ -1,7 +1,7 @@
 {
   "name": "q-typing-booster",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Learn to touch-type, then race your friends on the local network.",
   "license": "MIT",
   "type": "module",

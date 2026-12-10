@@ -6,7 +6,21 @@ import type { KeySoundPack } from '../../db/db';
 import { findPack, type SoundPack } from '../../content/rewards';
 
 export type KeyKind = 'letter' | 'space';
-export type Effect = 'error' | 'step' | 'star' | 'complete' | 'combo' | 'fail' | 'click';
+export type Effect =
+  | 'error'
+  | 'step'
+  | 'star'
+  | 'complete'
+  | 'combo'
+  | 'fail'
+  | 'click'
+  | 'beepLow'
+  | 'beepHigh'
+  | 'whoosh'
+  | 'horn'
+  | 'fanfare'
+  | 'sparkle'
+  | 'buzz';
 
 interface Volumes {
   keys: number;
@@ -115,7 +129,62 @@ class AudioEngine {
       case 'click':
         tone(1200, 0, 0.03, 'square', 0.04);
         break;
+      case 'beepLow':
+        tone(440, 0, 0.25, 'square', 0.12);
+        break;
+      case 'beepHigh':
+        tone(880, 0, 0.5, 'square', 0.14);
+        break;
+      case 'whoosh':
+        tone(200, 0, 0.5, 'sawtooth', 0.08, 1400);
+        tone(320, 0.05, 0.4, 'triangle', 0.08, 1800);
+        break;
+      case 'horn':
+        tone(392, 0, 0.45, 'sawtooth', 0.12);
+        tone(494, 0, 0.45, 'sawtooth', 0.1);
+        break;
+      case 'fanfare':
+        [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, i === 6 ? 0.6 : 0.16, 'triangle', 0.22));
+        break;
+      case 'sparkle':
+        [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, i * 0.06, 0.2, 'sine', 0.1));
+        break;
+      case 'buzz':
+        tone(120, 0, 0.12, 'square', 0.1);
+        break;
     }
+  }
+
+  private engineOsc: OscillatorNode | null = null;
+  private engineGain: GainNode | null = null;
+
+  /** A soft engine hum whose pitch follows the typing speed (SPEC §12). */
+  engine(wpm: number | null): void {
+    const ctx = this.ensure();
+    if (!ctx || !this.effectsGain) return;
+    if (wpm === null || this.muted) {
+      if (this.engineGain) this.engineGain.gain.setTargetAtTime(0, ctx.currentTime, 0.1);
+      const osc = this.engineOsc;
+      this.engineOsc = null;
+      this.engineGain = null;
+      if (osc) window.setTimeout(() => osc.stop(), 400);
+      return;
+    }
+    if (!this.engineOsc) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const lp = ctx.createBiquadFilter();
+      osc.type = 'sawtooth';
+      lp.type = 'lowpass';
+      lp.frequency.value = 500;
+      g.gain.value = 0;
+      osc.connect(lp).connect(g).connect(this.effectsGain);
+      osc.start();
+      this.engineOsc = osc;
+      this.engineGain = g;
+    }
+    this.engineOsc.frequency.setTargetAtTime(45 + Math.min(wpm, 200) * 1.1, ctx.currentTime, 0.2);
+    this.engineGain!.gain.setTargetAtTime(0.05, ctx.currentTime, 0.2);
   }
 
   private ensure(): AudioContext | null {

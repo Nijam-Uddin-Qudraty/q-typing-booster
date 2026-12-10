@@ -499,5 +499,124 @@
       "test": "Test"
     },
     "practiceNow": "Practise these keys"
+  },
+  "race": {
+    "nitro": "Nitro",
+    "positions": "Positions",
+    "you": "YOU",
+    "go": "GO!",
+    "waiting": "Getting the race ready…",
+    "track": "Race track",
+    "endsIn": "Race ends in {{s}} s",
+    "skip": "Skip",
+    "fixFirst": "Fix the red letters with Backspace. Your car waits until then.",
+    "finishedWait": "Finished! Waiting for the others…",
+    "textSize": "Text size",
+    "showFinger": "Show next finger",
+    "focus": "Focus mode",
+    "fastest": "Fastest",
+    "mostAccurate": "Most accurate",
+    "zeroMistakes": "Zero mistakes",
+    "personalBest": "Personal best",
+    "roundResults": "Round {{n}} results",
+    "results": "Results",
+    "place": "Place",
+    "player": "Player",
+    "mistakes": "Mistakes",
+    "dnf": "DNF",
+    "champion": "Champion: {{name}}",
+    "standings": "Standings",
+    "points": "{{n}} points",
+    "nextRound": "Next round",
+    "raceAgain": "Race again",
+    "readyNext": "Ready for next",
+    "changeSettings": "Change settings",
+    "close": "Close room",
+    "leave": "Leave",
+    "solo": "Solo race",
+    "opponents": "Race against",
+    "opp": {
+      "quick": "Quick race",
+      "custom": "Choose bots",
+      "ghost": "Your ghost"
+    },
+    "oppHelp": {
+      "quick": "3 bots close to your own speed, so the race is always close.",
+      "custom": "Pick how many bots and how fast they are.",
+      "ghost": "Race against a replay of your best run on this text type and length."
+    },
+    "botCount": "Bots",
+    "botLevel": "Bot level",
+    "levels": {
+      "rookie": "Rookie",
+      "amateur": "Amateur",
+      "pro": "Pro",
+      "expert": "Expert",
+      "legend": "Legend"
+    },
+    "noGhost": "No ghost yet for this text type and length. Finish a race first!",
+    "textType": "Text",
+    "types": {
+      "words": "Easy words",
+      "sentences": "Sentences",
+      "numbers": "Numbers & symbols",
+      "custom": "Own text"
+    },
+    "length": "Length",
+    "lengths": {
+      "short": "Short",
+      "medium": "Medium",
+      "long": "Long"
+    },
+    "trackLabel": "Track",
+    "tracks": {
+      "neon": "Neon City",
+      "desert": "Desert Canyon",
+      "snow": "Snow Peak"
+    },
+    "championship": "Championship",
+    "off": "Off",
+    "rounds": "{{n}} rounds",
+    "start": "Start race",
+    "lan": "Race with friends",
+    "lanHelp": "Race other people on the same Wi‑Fi or hotspot.",
+    "host": "Host a room",
+    "join": "Join a room",
+    "openGarage": "Open the garage",
+    "hallOfFame": "Hall of Fame",
+    "yourBest": "Your best"
+  },
+  "garage": {
+    "unlocksAt": "Unlocks at Level {{n}}",
+    "classes": {
+      "street": "Street",
+      "sports": "Sports",
+      "electric": "Electric",
+      "muscle": "Muscle",
+      "rally": "Rally",
+      "retro": "Retro",
+      "supercar": "Supercar",
+      "hypercar": "Hypercar",
+      "concept": "Concept"
+    },
+    "tabs": {
+      "cars": "Cars",
+      "paint": "Paint",
+      "version": "Version",
+      "decals": "Decals"
+    },
+    "finish": "Finish",
+    "finishes": {
+      "gloss": "Gloss",
+      "matte": "Matte",
+      "metallic": "Metallic",
+      "chrome": "Chrome",
+      "neon": "Neon glow"
+    },
+    "mk1": "Standard",
+    "mk2": "Body kit and spoiler",
+    "mk3": "New wheels, flames and light strip",
+    "noDecal": "No decal",
+    "underglow": "Underglow"
   }
 }

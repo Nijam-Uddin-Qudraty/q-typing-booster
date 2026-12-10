@@ -136,3 +136,31 @@ body {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Race text cursor (SPEC §8.3) */
+@keyframes race-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.race-cursor {
+  position: absolute;
+  left: -1px;
+  top: 0.25em;
+  height: 1.3em;
+  animation: race-blink 1s steps(1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .race-cursor {
+    animation: none;
+  }
+}
+
+@keyframes garage-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

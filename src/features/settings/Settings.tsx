@@ -12,8 +12,9 @@ import { useProfile } from '../../stores/app';
 import { Avatar } from '../../ui/Avatar';
 import { Button, Card, Modal, Page, Segmented, Toggle } from '../../ui/kit';
 import { RECENTLY_DELETED_DAYS } from '../../config/game';
+import { APP_VERSION } from '../../config/version';
 
-const VERSION = '0.2.0';
+const VERSION = APP_VERSION;
 
 export default function Settings() {
   const { t, i18n } = useTranslation();

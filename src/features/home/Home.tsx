@@ -30,11 +30,11 @@ export default function Home() {
     {
       icon: '🏁',
       label: t('home.race'),
-      to: '/soon/race',
-      note: raceOpen ? t('common.comingSoon') : t('home.raceLocked'),
+      to: '/race',
+      note: raceOpen ? undefined : t('home.raceLocked'),
       disabled: !raceOpen,
     },
-    { icon: '🚗', label: t('home.garage'), to: '/soon/garage', note: t('common.comingSoon') },
+    { icon: '🚗', label: t('home.garage'), to: '/garage' },
     { icon: '📊', label: t('home.stats'), to: '/stats' },
     { icon: '⚙️', label: t('home.settings'), to: '/settings' },
   ];
