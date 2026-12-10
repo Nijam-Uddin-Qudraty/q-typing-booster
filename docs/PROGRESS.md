@@ -165,7 +165,9 @@ The Windows app is **built in the cloud** (GitHub Actions, `.github/workflows/bu
 ## Known issues
 - Keys pressed in the first moment after opening a lesson are ignored while the profile loads (about 50 ms). Real people won't notice. Tests wait for the screen first.
 - A route change briefly shows an empty frame while the profile loads from IndexedDB.
-- The JS bundle is ~690 kB (225 kB gzipped). It's fine for an offline app; we can split it later.
+- The start-up JS is ~856 kB (races, garage and stats load separately). Most of it is course text and core libraries. Fine for an offline app.
+- iOS permission texts (local network, camera) are English only.
+- Windows: the firewall rule from the installer only works when the installer runs as admin (per-user install). Otherwise Windows asks once.
 - `npm install` warns that eslint 9 is deprecated, and esbuild's install script was skipped by npm's script policy. Neither stops anything from working.
 
 ## Dependencies added beyond ARCHITECTURE.md
