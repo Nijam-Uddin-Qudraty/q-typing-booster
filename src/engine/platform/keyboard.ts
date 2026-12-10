@@ -2,7 +2,6 @@
 // Android/iOS apps ask the native `keyboard-detect` plugin. Desktop apps always have one.
 // On the website, touch devices are checked at the first key press.
 import { invoke } from '@tauri-apps/api/core';
-import { addPluginListener } from '@tauri-apps/api/core';
 import { create } from 'zustand';
 import { isTauri } from './index';
 
@@ -75,14 +74,20 @@ export function watchKeyboard(): () => void {
   const platform = detectPlatform();
 
   if (isMobileApp(platform)) {
-    void addPluginListener<Omit<KeyboardStatus, 'platform'>>(PLUGIN, 'change', (s) => useKeyboard.getState().set({ ...s, platform }))
-      .then((l) => (live ? cleanups.push(() => void l.unregister()) : void l.unregister()))
-      .catch(() => {});
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void getKeyboardStatus().then((s) => live && useKeyboard.getState().set(s));
+    // Ask the phone again every 1.5 s and when the app comes back to the front.
+    const check = () => {
+      if (document.visibilityState !== 'visible') return;
+      void getKeyboardStatus().then((s) => {
+        const cur = useKeyboard.getState().status;
+        if (live && JSON.stringify(cur) !== JSON.stringify(s)) useKeyboard.getState().set(s);
+      });
     };
-    document.addEventListener('visibilitychange', onVisible);
-    cleanups.push(() => document.removeEventListener('visibilitychange', onVisible));
+    const id = window.setInterval(check, 1500);
+    document.addEventListener('visibilitychange', check);
+    cleanups.push(() => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', check);
+    });
   } else if (platform === 'web' && isTouchDevice()) {
     const onKey = (e: KeyboardEvent) => {
       const cur = useKeyboard.getState().status;
@@ -101,5 +106,5 @@ export function watchKeyboard(): () => void {
 /** Android: Bluetooth settings. iOS: the app's settings page. */
 export async function openBluetoothSettings(): Promise<void> {
   if (!isMobileApp()) return;
-  await invoke(`plugin:${PLUGIN}|openBluetoothSettings`).catch(() => {});
+  await invoke(`plugin:${PLUGIN}|bluetooth`).catch(() => {});
 }

@@ -759,7 +759,21 @@
       "time": "Time",
       "mistakes": "Mistakes",
       "dnf": "DNF"
-    }
+    },
+    "hotspot": {
+      "create": "Create hotspot",
+      "explain": "The app makes a private hotspot with no internet, so it uses no mobile data. Android will ask for permission to find nearby devices; the app uses it only for the hotspot.",
+      "permission": "The app needs that permission to make a hotspot. Try again and press Allow.",
+      "failed": "Could not start the hotspot. Turn off your normal hotspot and Wi‑Fi tethering, then try again.",
+      "joinWifi": "Join this Wi‑Fi",
+      "joinGame": "Then open the game",
+      "network": "Network",
+      "password": "Password"
+    },
+    "scanButton": "Scan QR code",
+    "cameraNeeded": "The camera is needed to scan the code.",
+    "badQr": "That is not a game code. Scan the “Join game” QR code.",
+    "scanFailed": "Could not scan. Try again, or type the address."
   },
   "keyboard": {
     "connected": "Keyboard connected: {{name}}{{how}}. Ready!",

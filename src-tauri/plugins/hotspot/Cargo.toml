@@ -1,0 +1,15 @@
+[package]
+name = "tauri-plugin-hotspot"
+version = "0.1.0"
+description = "Q Typing Booster: private Wi-Fi hotspot and multicast lock for nearby races (Android)."
+authors = ["Qudraty"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.85"
+links = "tauri-plugin-hotspot"
+
+[dependencies]
+tauri = { version = "2.13.0" }
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

@@ -5,29 +5,49 @@ import QRCode from 'qrcode';
 import { LENGTHS, TEXT_TYPES, TRACKS, type PlayerInfo, type RoomSettings, type RoomState } from '../../../engine/race/protocol';
 import type { LocalAddr } from '../../../engine/net/LanHost';
 import { joinUrl } from '../../../engine/net/discovery';
+import { wifiQrText, type HotspotInfo } from '../../../engine/platform/hotspot';
 import { Button, Card, Segmented, Toggle } from '../../../ui/kit';
 
 const DEVICE_ICON = { desktop: '💻', phone: '📱', web: '🌐' } as const;
 
 /** The big QR code and address players use to join (SPEC §11.1). */
-export function JoinInfo({ addresses, port }: { addresses: LocalAddr[]; port: number }) {
-  const { t } = useTranslation();
-  const [ip, setIp] = useState(addresses[0]?.ip ?? '');
+function useQr(text: string): string {
   const [qr, setQr] = useState('');
   useEffect(() => {
-    if (!ip) return;
+    if (!text) return;
     let live = true;
-    void QRCode.toDataURL(joinUrl(ip, port), { margin: 1, width: 240, errorCorrectionLevel: 'M' }).then((url) => {
+    void QRCode.toDataURL(text, { margin: 1, width: 240, errorCorrectionLevel: 'M' }).then((url) => {
       if (live) setQr(url);
     });
     return () => {
       live = false;
     };
-  }, [ip, port]);
+  }, [text]);
+  return qr;
+}
+
+export function JoinInfo({ addresses, port, wifi }: { addresses: LocalAddr[]; port: number; wifi?: HotspotInfo | null }) {
+  const { t } = useTranslation();
+  const [ip, setIp] = useState(addresses[0]?.ip ?? '');
+  const qr = useQr(ip ? joinUrl(ip, port) : '');
+  const wifiQr = useQr(wifi ? wifiQrText(wifi.ssid, wifi.password) : '');
   const address = `http://${ip}:${port}`;
   return (
     <Card className="space-y-3 text-center" data-testid="join-info">
       <h2 className="text-lg font-bold">{t('lan.joinInfo')}</h2>
+      {wifi && (
+        <div className="space-y-1 border-b border-border pb-3" data-testid="wifi-qr">
+          <p className="font-semibold">1. {t('lan.hotspot.joinWifi')}</p>
+          {wifiQr && <img src={wifiQr} alt={t('lan.hotspot.joinWifi')} className="mx-auto h-40 w-40 rounded-xl bg-white p-2" />}
+          <p className="text-sm">
+            {t('lan.hotspot.network')}: <b className="font-mono">{wifi.ssid}</b>
+          </p>
+          <p className="text-sm">
+            {t('lan.hotspot.password')}: <b className="font-mono">{wifi.password}</b>
+          </p>
+          <p className="pt-2 font-semibold">2. {t('lan.hotspot.joinGame')}</p>
+        </div>
+      )}
       {qr && <img src={qr} alt={t('lan.scanQr')} className="mx-auto h-48 w-48 rounded-xl bg-white p-2" />}
       <p className="text-sm text-muted">{t('lan.scanQr')}</p>
       <p className="font-mono text-xl font-bold break-all xl:text-2xl" data-testid="room-address">

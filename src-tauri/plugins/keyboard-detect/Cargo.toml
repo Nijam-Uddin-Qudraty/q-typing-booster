@@ -1,0 +1,15 @@
+[package]
+name = "tauri-plugin-keyboard-detect"
+version = "0.1.0"
+description = "Q Typing Booster: tells the app whether a physical keyboard is connected (Android)."
+authors = ["Qudraty"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.85"
+links = "tauri-plugin-keyboard-detect"
+
+[dependencies]
+tauri = { version = "2.13.0" }
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

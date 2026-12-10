@@ -20,3 +20,12 @@ describe('keyboard detection', () => {
     expect(looksVirtual({ code: 'Unidentified', keyCode: 0 })).toBe(true);
   });
 });
+
+import { wifiQrText } from './hotspot';
+
+describe('hotspot', () => {
+  it('escapes special characters in the Wi‑Fi QR text (ARCHITECTURE §5.5)', () => {
+    expect(wifiQrText('AndroidShare_1234', 'abc12345')).toBe('WIFI:T:WPA;S:AndroidShare_1234;P:abc12345;;');
+    expect(wifiQrText('My;Net', 'p:a"ss\\')).toBe('WIFI:T:WPA;S:My\\;Net;P:p\\:a\\"ss\\\\;;');
+  });
+});

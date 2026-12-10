@@ -6,8 +6,13 @@ mod net;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_keyboard_detect::init())
+        .plugin(tauri_plugin_hotspot::init());
+    #[cfg(mobile)]
+    let builder = builder.plugin(tauri_plugin_barcode_scanner::init());
+    builder
         .manage(net::NetState::default())
         .manage(net::discovery::Discovery::default())
         .invoke_handler(tauri::generate_handler![

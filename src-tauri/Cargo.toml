@@ -24,6 +24,12 @@ mdns-sd = "0.22"
 if-addrs = "0.16"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tauri-plugin-keyboard-detect = { path = "plugins/keyboard-detect" }
+tauri-plugin-hotspot = { path = "plugins/hotspot" }
+
+# In-app QR scanning to join a room (phones only).
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+tauri-plugin-barcode-scanner = "2"
 
 [profile.release]
 codegen-units = 1

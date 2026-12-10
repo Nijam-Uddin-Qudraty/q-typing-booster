@@ -21,6 +21,8 @@ import {
 } from '../../../engine/net/discovery';
 import { WebSocketClientTransport } from '../../../engine/net/WebSocketClientTransport';
 import { isTauri } from '../../../engine/platform';
+import { multicastLock } from '../../../engine/platform/hotspot';
+import { isMobileApp } from '../../../engine/platform/keyboard';
 import { RaceClient } from '../../../engine/race/RaceClient';
 import { PROTOCOL } from '../../../engine/race/protocol';
 import { levelFromXp } from '../../../engine/progress/levels';
@@ -106,7 +108,14 @@ function AppJoin() {
       window.clearTimeout(waitId);
     };
   }, [joined]);
-  useEffect(() => () => void stopDiscovery(), []);
+  useEffect(() => {
+    // Android needs the multicast lock to hear mDNS while looking for rooms.
+    void multicastLock(true);
+    return () => {
+      void stopDiscovery();
+      void multicastLock(false);
+    };
+  }, []);
 
   if (profile === null) {
     return (
@@ -148,8 +157,30 @@ function AppJoin() {
     else setJoined(r);
   };
 
+  // Phones: scan the "Join game" QR code with the app (ARCHITECTURE §5.3).
+  const scanQr = async () => {
+    setError('');
+    try {
+      const bs = await import('@tauri-apps/plugin-barcode-scanner');
+      let perm = await bs.checkPermissions();
+      if (perm !== 'granted') perm = await bs.requestPermissions();
+      if (perm !== 'granted') return setError(t('lan.cameraNeeded'));
+      const r = await bs.scan({ windowed: false, formats: [bs.Format.QRCode] });
+      const a = parseAddress(r.content);
+      if (!a || r.content.startsWith('WIFI:')) return setError(t('lan.badQr'));
+      void join(a.host, a.port);
+    } catch {
+      setError(t('lan.scanFailed'));
+    }
+  };
+
   return (
     <Page title={t('lan.joinTitle')} back="/race">
+      {isMobileApp() && (
+        <Button variant="primary" className="mb-4 w-full text-lg" onClick={() => void scanQr()}>
+          📷 {t('lan.scanButton')}
+        </Button>
+      )}
       <Card className="space-y-3">
         <h2 className="text-lg font-bold">{t('lan.roomsFound')}</h2>
         {rooms.length === 0 && <p className="text-muted">🔎 {t('lan.searching')}</p>}

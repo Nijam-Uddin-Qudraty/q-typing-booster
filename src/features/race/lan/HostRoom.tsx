@@ -8,6 +8,7 @@ import { LanHost, localAddresses, type RoomInfo } from '../../../engine/net/LanH
 import { deviceClientId } from '../../../engine/net/discovery';
 import { openSystemSettings, isWindows } from '../../../engine/platform/files';
 import { canHost } from '../../../engine/platform';
+import { canCreateHotspot, multicastLock, startHotspot, stopHotspot, type HotspotInfo } from '../../../engine/platform/hotspot';
 import { RaceClient } from '../../../engine/race/RaceClient';
 import type { RoomSettings, RoomState } from '../../../engine/race/protocol';
 import { levelFromXp } from '../../../engine/progress/levels';
@@ -33,11 +34,22 @@ export default function HostRoom() {
   const [hostRaces, setHostRaces] = useState(false);
   const [error, setError] = useState('');
   const [room, setRoom] = useState<{ lan: LanHost; me: RaceClient } | null>(null);
+  const [wifi, setWifi] = useState<HotspotInfo | null>(null);
+  const [hotspotBusy, setHotspotBusy] = useState(false);
   const roomRef = useRef(room);
   roomRef.current = room;
+  const wifiRef = useRef(wifi);
+  wifiRef.current = wifi;
 
-  // Leaving the page closes the room.
-  useEffect(() => () => void roomRef.current?.lan.close(), []);
+  // Leaving the page closes the room (and the hotspot, if the app made one).
+  useEffect(
+    () => () => {
+      void roomRef.current?.lan.close();
+      void multicastLock(false);
+      if (wifiRef.current) void stopHotspot();
+    },
+    [],
+  );
 
   if (!profile) return null;
   if (!canHost()) {
@@ -50,14 +62,20 @@ export default function HostRoom() {
 
   const name = roomName.trim() || t('lan.defaultRoomName', { name: profile.name });
 
-  const openRoom = async () => {
+  const openRoom = async (tries = 1) => {
     setError('');
     setStage('starting');
-    const addrs = await localAddresses().catch(() => []);
+    let addrs = await localAddresses().catch(() => []);
+    // A new hotspot can take a moment to get its address.
+    for (let k = 1; !addrs.length && k < tries; k++) {
+      await new Promise((r) => setTimeout(r, 1000));
+      addrs = await localAddresses().catch(() => []);
+    }
     if (!addrs.length) {
       setStage('nonet');
       return;
     }
+    void multicastLock(true);
     const settings: RoomSettings = {
       roomName: name.slice(0, 40),
       maxPlayers: teacher ? 40 : 8,
@@ -131,17 +149,49 @@ export default function HostRoom() {
     );
   }
 
+  const createHotspot = async () => {
+    setHotspotBusy(true);
+    setError('');
+    try {
+      const info = await startHotspot();
+      setWifi(info);
+      await openRoom(8);
+    } catch (e) {
+      setError(String(e).includes('PERMISSION') ? t('lan.hotspot.permission') : t('lan.hotspot.failed'));
+    } finally {
+      setHotspotBusy(false);
+    }
+  };
+
   if (stage === 'nonet') {
     return (
       <Page title={t('lan.noNet.title')} back="/race">
         <Card className="space-y-4" data-testid="no-network">
           <p className="text-lg">📵 {t('lan.noNet.text')}</p>
-          {isWindows() ? <p>{t('lan.noNet.windows')}</p> : <p>{t('lan.noNet.guide')}</p>}
+          {canCreateHotspot() ? (
+            <p className="text-sm text-muted">{t('lan.hotspot.explain')}</p>
+          ) : isWindows() ? (
+            <p>{t('lan.noNet.windows')}</p>
+          ) : (
+            <p>{t('lan.noNet.guide')}</p>
+          )}
+          {error && (
+            <p className="rounded-xl border border-error bg-error/15 p-3" role="alert">
+              ✕ {error}
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
+            {canCreateHotspot() && (
+              <Button variant="primary" disabled={hotspotBusy} onClick={() => void createHotspot()}>
+                📶 {t('lan.hotspot.create')}
+              </Button>
+            )}
             {isWindows() && <Button onClick={() => void openSystemSettings('hotspot')}>{t('lan.noNet.openHotspot')}</Button>}
-            <Button variant="primary" onClick={() => void openRoom()}>
-              {t('lan.noNet.turnedOn')}
-            </Button>
+            {!canCreateHotspot() && (
+              <Button variant="primary" onClick={() => void openRoom()}>
+                {t('lan.noNet.turnedOn')}
+              </Button>
+            )}
             <Button onClick={() => navigate('/race/help')}>{t('lan.showMeHow')}</Button>
             <Button variant="ghost" onClick={() => setStage('setup')}>
               {t('common.cancel')}
@@ -158,10 +208,14 @@ export default function HostRoom() {
         lan={room.lan}
         me={room.me}
         hostName={profile.name}
+        wifi={wifi}
         level={levelFromXp(profile.xp).level}
         onClose={() => {
           void room.lan.close();
+          void multicastLock(false);
+          if (wifi) void stopHotspot();
           setRoom(null);
+          setWifi(null);
           navigate('/race');
         }}
       />
@@ -213,7 +267,21 @@ function infoOf(s: RoomSettings, hostName: string, players: number, state: RoomS
 }
 
 /** The open room: lobby, the host's race, or the teacher dashboard. */
-function HostedRoom({ lan, me, hostName, level, onClose }: { lan: LanHost; me: RaceClient; hostName: string; level: number; onClose: () => void }) {
+function HostedRoom({
+  lan,
+  me,
+  hostName,
+  wifi,
+  level,
+  onClose,
+}: {
+  lan: LanHost;
+  me: RaceClient;
+  hostName: string;
+  wifi: HotspotInfo | null;
+  level: number;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const state = useClientState(me);
   const [showLobby, setShowLobby] = useState(true);
@@ -237,7 +305,7 @@ function HostedRoom({ lan, me, hostName, level, onClose }: { lan: LanHost; me: R
   if (!room) return <p className="p-8 text-center text-muted">{t('common.loading')}</p>;
 
   if (room.settings.teacher && !room.settings.hostRaces) {
-    return <TeacherDashboard lan={lan} client={me} state={state} addresses={addresses} onClose={onClose} />;
+    return <TeacherDashboard lan={lan} client={me} state={state} addresses={addresses} wifi={wifi} onClose={onClose} />;
   }
 
   if (!showLobby && state.race) {
@@ -269,7 +337,7 @@ function HostedRoom({ lan, me, hostName, level, onClose }: { lan: LanHost; me: R
         💡 {t('lan.keepOpen')}
       </p>
       <div className="grid gap-4 lg:grid-cols-3">
-        <JoinInfo addresses={addresses} port={lan.port} />
+        <JoinInfo addresses={addresses} port={lan.port} wifi={wifi} />
         <Card className="space-y-4 lg:col-span-2">
           <PlayerList room={room} meId={state.playerId} onKick={(p) => lan.host.kick(p.id)} />
           <RoomSettingsForm settings={room.settings} onChange={(c) => lan.host.updateSettings(c)} />

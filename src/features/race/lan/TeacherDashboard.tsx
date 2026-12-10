@@ -7,6 +7,7 @@ import type { LocalAddr, LanHost } from '../../../engine/net/LanHost';
 import type { ClientState, RaceClient } from '../../../engine/race/RaceClient';
 import type { PlayerInfo } from '../../../engine/race/protocol';
 import { saveTextFile } from '../../../engine/platform/files';
+import type { HotspotInfo } from '../../../engine/platform/hotspot';
 import { useSettings } from '../../../stores/app';
 import { Button, Card, Page, ProgressBar } from '../../../ui/kit';
 import { laneFor } from '../tracks';
@@ -19,12 +20,14 @@ export function TeacherDashboard({
   client,
   state,
   addresses,
+  wifi,
   onClose,
 }: {
   lan: LanHost;
   client: RaceClient;
   state: ClientState;
   addresses: LocalAddr[];
+  wifi?: HotspotInfo | null;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -199,7 +202,7 @@ export function TeacherDashboard({
           )}
         </div>
         <div className="space-y-4">
-          <JoinInfo addresses={addresses} port={lan.port} />
+          <JoinInfo addresses={addresses} port={lan.port} wifi={wifi} />
           <Card>
             <RoomSettingsForm settings={room.settings} onChange={(c) => lan.host.updateSettings(c)} disabled={racing} />
           </Card>
