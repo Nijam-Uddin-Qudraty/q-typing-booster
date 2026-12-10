@@ -99,6 +99,7 @@ The Android app is signed with the owner's release key. It is kept in four GitHu
 - `docs/CURRICULUM.md`: the typing course
 - `docs/PHASES.md`: build order
 - `docs/PROGRESS.md`: what is done and what is next
+- `docs/TESTING.md`: how to test each version by hand
 
 ## Licence
 
