@@ -364,7 +364,7 @@ Google now requires Android apps to come from **verified developers**, even outs
 ### 8.4 Where to publish
 
 1. **GitHub Releases:** every platform. The README has download buttons.
-2. **Website:** GitHub Pages (`https://<user>.github.io/q-typing-booster/`).
+2. **Website:** Cloudflare Pages at `https://q-typing-booster.pages.dev` (main, redeploys on every push to `main`). GitHub Pages (`https://<user>.github.io/q-typing-booster/`) is the backup.
 3. **Android extras:**
    - **IzzyOnDroid** (an F‑Droid‑compatible repo that takes APKs from GitHub Releases)
    - **Obtainium** (users update directly from GitHub)

@@ -14,7 +14,9 @@ Learn to touch-type step by step, then race your friends in a car-racing typing 
 
 ## Download
 
-All files are on the [Releases page](https://github.com/Nijam-Uddin-Qudraty/q-typing-booster/releases/latest).
+**Use it in your browser:** https://q-typing-booster.pages.dev (no install needed).
+
+All app files are on the [Releases page](https://github.com/Nijam-Uddin-Qudraty/q-typing-booster/releases/latest).
 
 | Device | File | Notes |
 |---|---|---|
