@@ -9,6 +9,7 @@ import android.hardware.usb.UsbManager
 import android.os.Build
 import android.provider.Settings
 import android.view.InputDevice
+import android.view.KeyEvent
 import app.tauri.annotation.Command
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
@@ -24,7 +25,9 @@ class KeyboardDetectPlugin(private val activity: Activity) : Plugin(activity) {
         if ((d.sources and InputDevice.SOURCE_KEYBOARD) != InputDevice.SOURCE_KEYBOARD) return false
         if (d.keyboardType != InputDevice.KEYBOARD_TYPE_ALPHABETIC) return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !d.isExternal) return false
-        return true
+        // Some phones list built-in parts (fingerprint sensor, buttons) as an "external keyboard".
+        // A real keyboard has letter keys and a space bar.
+        return d.hasKeys(*LETTER_KEYS).all { it }
     }
 
     private fun bluetoothOn(): Boolean? = try {
@@ -60,6 +63,13 @@ class KeyboardDetectPlugin(private val activity: Activity) : Plugin(activity) {
             result.put("connection", connectionOf(k, bluetooth))
         }
         invoke.resolve(result)
+    }
+
+    companion object {
+        private val LETTER_KEYS = intArrayOf(
+            KeyEvent.KEYCODE_Q, KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_Z,
+            KeyEvent.KEYCODE_P, KeyEvent.KEYCODE_L, KeyEvent.KEYCODE_SPACE,
+        )
     }
 
     @Command

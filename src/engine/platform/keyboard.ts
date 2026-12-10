@@ -58,7 +58,8 @@ export async function getKeyboardStatus(): Promise<KeyboardStatus> {
       const s = await invoke<Omit<KeyboardStatus, 'platform'>>(`plugin:${PLUGIN}|status`);
       return { ...s, platform };
     } catch {
-      return { platform, physical: 'unknown' };
+      // Keyboards are required, so assume none. A real key press still unlocks (watchKeyboard).
+      return { platform, physical: 'none' };
     }
   }
   if (platform !== 'web') return { platform, physical: 'connected' };
@@ -70,23 +71,45 @@ export function watchKeyboard(): () => void {
   const store = useKeyboard.getState();
   let live = true;
   const cleanups: (() => void)[] = [];
-  void getKeyboardStatus().then((s) => live && store.set(s));
   const platform = detectPlatform();
+  if (!isMobileApp(platform)) void getKeyboardStatus().then((s) => live && store.set(s));
 
   if (isMobileApp(platform)) {
-    // Ask the phone again every 1.5 s and when the app comes back to the front.
+    // The phone's answer can be wrong both ways, so key presses count too:
+    // a real key press means a keyboard is there; an on-screen key means it isn't.
+    // A "none" from the phone that was already "none" at the last real key press is ignored;
+    // a change to "none" (keyboard unplugged) always wins.
+    let nativeNow: KeyboardStatus['physical'] = 'unknown';
+    let nativeAtKey: KeyboardStatus['physical'] | null = null;
+    const apply = (s: KeyboardStatus) => {
+      const changed = s.physical !== nativeNow;
+      nativeNow = s.physical;
+      if (changed) nativeAtKey = null;
+      const next = nativeAtKey !== null && s.physical !== 'connected' ? { ...s, physical: 'connected' as const } : s;
+      if (live && JSON.stringify(useKeyboard.getState().status) !== JSON.stringify(next)) useKeyboard.getState().set(next);
+    };
     const check = () => {
       if (document.visibilityState !== 'visible') return;
-      void getKeyboardStatus().then((s) => {
-        const cur = useKeyboard.getState().status;
-        if (live && JSON.stringify(cur) !== JSON.stringify(s)) useKeyboard.getState().set(s);
-      });
+      void getKeyboardStatus().then(apply);
     };
+    const onKey = (e: KeyboardEvent) => {
+      const cur = useKeyboard.getState().status;
+      if (looksVirtual(e)) {
+        nativeAtKey = null;
+        if (cur.physical !== 'none') useKeyboard.getState().set({ ...cur, physical: 'none' });
+        return;
+      }
+      nativeAtKey = nativeNow;
+      if (cur.physical !== 'connected') useKeyboard.getState().set({ ...cur, physical: 'connected' });
+    };
+    check();
     const id = window.setInterval(check, 1500);
     document.addEventListener('visibilitychange', check);
+    window.addEventListener('keydown', onKey, true);
     cleanups.push(() => {
       window.clearInterval(id);
       document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('keydown', onKey, true);
     });
   } else if (platform === 'web' && isTouchDevice()) {
     const onKey = (e: KeyboardEvent) => {
