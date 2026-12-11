@@ -11,44 +11,9 @@ import { useKeys } from '../../engine/typing/useKeys';
 import { Button, ProgressBar } from '../../ui/kit';
 import { KeyboardView } from './KeyboardView';
 import { fingerName, keyName, lessonTitle } from './lessonText';
+import { useInstructionVoice } from './useInstructionVoice';
+import { guideSteps } from './instructions';
 
-// Chapter 0: guided lessons with no scoring (CURRICULUM §2).
-type GuideStep =
-  | { kind: 'card'; text: string; icon: string; showKeyboard?: boolean; glow?: string[] }
-  | { kind: 'press'; code: string; text?: string };
-
-function guideSteps(id: string): GuideStep[] {
-  switch (id) {
-    case '0.1':
-      return [
-        { kind: 'card', text: 'guide.sit1', icon: '🪑' },
-        { kind: 'card', text: 'guide.sit2', icon: '🖥️' },
-        { kind: 'card', text: 'guide.sit3', icon: '🙌' },
-        { kind: 'card', text: 'guide.sit4', icon: '👀' },
-      ];
-    case '0.2':
-      return [
-        { kind: 'card', text: 'guide.bumps', icon: '☝️', showKeyboard: true, glow: ['KeyF', 'KeyJ'] },
-        { kind: 'press', code: 'KeyF' },
-        { kind: 'press', code: 'KeyJ' },
-        {
-          kind: 'card',
-          text: 'guide.homeRow',
-          icon: '🏠',
-          showKeyboard: true,
-          glow: ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon'],
-        },
-        ...['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon'].map(
-          (code): GuideStep => ({ kind: 'press', code }),
-        ),
-      ];
-    default:
-      return [
-        { kind: 'card', text: 'guide.space', icon: '👍', showKeyboard: true, glow: ['Space'] },
-        ...Array.from({ length: 5 }, (): GuideStep => ({ kind: 'press', code: 'Space', text: 'space' })),
-      ];
-  }
-}
 
 export function GuideLesson({ lesson, profile }: { lesson: LessonDef; profile: Profile }) {
   const { t } = useTranslation();
@@ -61,6 +26,8 @@ export function GuideLesson({ lesson, profile }: { lesson: LessonDef; profile: P
   // Refs, so two very fast key presses each move one step (the handler may not have re-rendered yet).
   const iRef = useRef(0);
   const doneRef = useRef(false);
+  const card = !done && step?.kind === 'card' ? step : null;
+  useInstructionVoice(profile, card ? card.text : null, (vt) => (card ? vt(card.text) : ''));
 
   const advance = async () => {
     const cur = iRef.current;
@@ -109,7 +76,7 @@ export function GuideLesson({ lesson, profile }: { lesson: LessonDef; profile: P
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-4 px-4 py-4">
-      <header className="flex items-center gap-3">
+      <header className="glass-bar flex items-center gap-3">
         <Button variant="ghost" onClick={() => navigate('/learn')} aria-label={t('common.back')}>
           ←
         </Button>

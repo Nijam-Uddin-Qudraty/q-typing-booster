@@ -162,7 +162,7 @@ export function Positions({ rows }: { rows: PositionRow[] }) {
           className={`flex items-center gap-2 rounded-xl px-2 py-1 text-sm ${r.you ? 'border border-accent bg-accent/15 font-bold' : 'bg-surface2'}`}
         >
           <span className="w-5 text-right font-mono">{k + 1}</span>
-          <img src={r.img} alt="" className="h-5 w-10" />
+          <img src={r.img} alt="" className="h-5 w-12 object-contain" />
           <span className="min-w-0 flex-1 truncate">
             {r.you ? t('race.you') : r.name}
             {r.ghost ? ' 👻' : ''}

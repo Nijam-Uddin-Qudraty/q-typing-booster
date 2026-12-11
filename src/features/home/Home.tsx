@@ -2,13 +2,12 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { dueKeys } from '../../db/learning';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { CHAPTERS } from '../../content/curriculum';
 import { levelFromXp } from '../../engine/progress/levels';
 import { useProfile } from '../../stores/app';
 import { Avatar } from '../../ui/Avatar';
 import { Button, Card, KeyCap, ProgressBar } from '../../ui/kit';
 import { keyName, lessonTitle } from '../learn/lessonText';
-import { chapterComplete, currentLesson, useLessonProgress } from '../learn/progress';
+import { currentLesson, useLessonProgress } from '../learn/progress';
 import { UpdateNotice } from '../pwa/UpdateNotice';
 
 export default function Home() {
@@ -21,20 +20,11 @@ export default function Home() {
 
   const lvl = levelFromXp(profile.xp);
   const next = currentLesson(progress);
-  const raceOpen = chapterComplete(4, progress);
-  const ch4 = CHAPTERS[4]!;
-  const ch4Done = ch4.lessons.filter((l) => progress.get(l.id)?.status).length;
 
   const tiles: { icon: string; label: string; to: string; note?: string; disabled?: boolean }[] = [
     { icon: '📚', label: t('home.learn'), to: '/learn' },
     { icon: '⌨️', label: t('home.practice'), to: '/practice' },
-    {
-      icon: '🏁',
-      label: t('home.race'),
-      to: '/race',
-      note: raceOpen ? undefined : t('home.raceLocked'),
-      disabled: !raceOpen,
-    },
+    { icon: '🏁', label: t('home.race'), to: '/race' },
     { icon: '🚗', label: t('home.garage'), to: '/garage' },
     { icon: '📊', label: t('home.stats'), to: '/stats' },
     { icon: '⚙️', label: t('home.settings'), to: '/settings' },
@@ -43,7 +33,7 @@ export default function Home() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6">
       <UpdateNotice />
-      <header className="mb-6 flex flex-wrap items-center gap-4">
+      <header className="glass-bar mb-6 flex flex-wrap items-center gap-4">
         <Avatar index={profile.avatar} size={64} />
         <div className="min-w-48 flex-1">
           <h1 className="text-2xl font-bold">{t('home.hello', { name: profile.name })}</h1>
@@ -128,7 +118,6 @@ export default function Home() {
                   {tile.note}
                 </span>
               )}
-              {tile.disabled && <ProgressBar value={ch4Done / ch4.lessons.length} className="mt-2 w-full" />}
             </button>
           </li>
         ))}

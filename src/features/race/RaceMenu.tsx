@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { CHAPTERS } from '../../content/curriculum';
 import { DEFAULT_LOOK, findCar } from '../../content/cars';
 import { db } from '../../db/db';
 import { BOT_LEVELS, quickRaceSpeeds, type BotLevel } from '../../engine/race/bots';
 import { LENGTHS, TEXT_TYPES, TRACKS, type RoomSettings } from '../../engine/race/protocol';
 import { canHost } from '../../engine/platform';
+import { devLevel } from '../../config/dev';
 import { levelFromXp } from '../../engine/progress/levels';
 import { useProfile, useSettings } from '../../stores/app';
-import { Button, Card, Page, ProgressBar, Segmented } from '../../ui/kit';
-import { chapterComplete, useLessonProgress } from '../learn/progress';
+import { Button, Card, Page, Segmented } from '../../ui/kit';
+import { useLessonProgress } from '../learn/progress';
 import { RaceSession } from './RaceSession';
 import { averageWpm } from './save';
 import { createSoloRace, type SoloRace } from './solo';
@@ -42,23 +42,7 @@ export default function RaceMenu() {
   useEffect(() => () => raceRef.current?.dispose(), []);
 
   if (!profile || !progress) return null;
-  const level = levelFromXp(profile.xp).level;
-  const ch4 = CHAPTERS[4]!;
-  if (!chapterComplete(4, progress)) {
-    const done = ch4.lessons.filter((l) => progress.get(l.id)?.status).length;
-    return (
-      <Page title={t('home.race')} back="/home">
-        <Card className="text-center">
-          <p className="mb-3 text-5xl">🔒</p>
-          <p className="mb-4 text-lg font-semibold">{t('home.raceLocked')}</p>
-          <ProgressBar value={done / ch4.lessons.length} />
-          <Button className="mt-4" variant="primary" onClick={() => navigate('/learn')}>
-            {t('home.learn')}
-          </Button>
-        </Card>
-      </Page>
-    );
-  }
+  const level = devLevel(levelFromXp(profile.xp).level);
 
   const begin = async () => {
     const car = findCar(profile.equippedCarId ?? 'bimo');

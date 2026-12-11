@@ -24,6 +24,8 @@ import { KeyboardView, type HintLevel } from './KeyboardView';
 import { fingerName, keyName, lessonTitle } from './lessonText';
 import { LessonResult, type ResultData } from './LessonResult';
 import { TextLine } from './TextLine';
+import { useInstructionVoice } from './useInstructionVoice';
+import { instructionText } from './instructions';
 
 export default function LessonRoute() {
   const { lessonId = '' } = useParams();
@@ -308,6 +310,9 @@ function LessonRun({
   const totalChars = steps.reduce((sum, s) => sum + s.text.length, 0);
   const doneChars = sessions.current.reduce((sum, s) => sum + s.index, 0);
 
+  // The voice reads the instruction only while the lesson intro shows.
+  useInstructionVoice(profile, phase === 'intro' ? `lesson.${lesson.id}` : null, (vt) => instructionText(lesson, vt));
+
   if (phase === 'result' && result) {
     const next = nextLesson(lesson.id);
     return (
@@ -343,22 +348,13 @@ function LessonRun({
     );
   }
 
-  const instruction =
-    lesson.kind === 'keys'
-      ? lesson.newKeys
-          .map((k) => t('lesson.useFinger', { finger: fingerName(k, t), key: keyName(k, t) }))
-          .join(' ')
-      : lesson.kind === 'caps'
-        ? t(lesson.hand === 'left' ? 'lesson.capsLeft' : lesson.hand === 'right' ? 'lesson.capsRight' : 'lesson.capsBoth')
-        : lesson.kind === 'text'
-          ? t(`lesson.textIntro.${lesson.variant}`)
-          : t(lesson.kind === 'words' ? 'lesson.wordsIntro' : 'lesson.reviewIntro');
+  const instruction = instructionText(lesson, t);
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-3 px-4 py-3">
       <KeyboardGate />
       {/* Top bar: always shows WPM and accuracy */}
-      <header className="flex flex-wrap items-center gap-3">
+      <header className="glass-bar flex flex-wrap items-center gap-3">
         <Button variant="ghost" onClick={() => navigate('/learn')} aria-label={t('common.back')}>
           ←
         </Button>

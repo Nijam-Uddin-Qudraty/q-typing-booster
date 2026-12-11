@@ -93,6 +93,38 @@ body {
   box-shadow: var(--glow);
 }
 
+/* Top bars: frosted glass tinted by the theme, like iOS/macOS bars. Stays at the top while scrolling. */
+.glass-bar {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 30;
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-radius: 1.25rem;
+  padding: 0.5rem 0.75rem;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 7%, transparent), color-mix(in srgb, var(--accent2) 6%, transparent)),
+    color-mix(in srgb, var(--surface) 62%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 8px 24px -12px rgb(0 0 0 / 0.35);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-bar {
+    background: var(--surface);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-bar {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 .text-gradient {
   background: linear-gradient(90deg, var(--accent), var(--accent2));
   -webkit-background-clip: text;
@@ -156,11 +188,13 @@ body {
   }
 }
 
-@keyframes garage-spin {
-  from {
-    transform: rotate(0deg);
+/* The garage car idles: a gentle engine bounce. */
+@keyframes garage-idle {
+  0%,
+  100% {
+    transform: translateY(0);
   }
-  to {
-    transform: rotate(360deg);
+  50% {
+    transform: translateY(-2px);
   }
 }

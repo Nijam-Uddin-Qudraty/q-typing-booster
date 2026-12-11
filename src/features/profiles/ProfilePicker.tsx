@@ -46,7 +46,7 @@ export default function ProfilePicker() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-4 py-8">
-      <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+      <header className="glass-bar mb-10 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-gradient text-sm font-bold tracking-widest uppercase">{t('app.name')}</p>
           <p className="text-muted">{t('app.tagline')}</p>
@@ -72,7 +72,7 @@ export default function ProfilePicker() {
             ]}
           />
         </div>
-      </div>
+      </header>
 
       <h1 className="mb-8 text-center text-4xl font-bold">{t('profiles.title')}</h1>
 

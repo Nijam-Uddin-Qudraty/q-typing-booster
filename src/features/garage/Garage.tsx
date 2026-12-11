@@ -17,6 +17,7 @@ import {
 import type { CarLook } from '../../db/db';
 import { updateProfile } from '../../db/profiles';
 import { useUnlocks } from '../../db/unlocks';
+import { devLevel } from '../../config/dev';
 import { levelFromXp } from '../../engine/progress/levels';
 import { useProfile, useSettings } from '../../stores/app';
 import { Card, Page, Segmented } from '../../ui/kit';
@@ -31,7 +32,7 @@ export default function Garage() {
   const unlocks = useUnlocks(profile?.id);
   const [tab, setTab] = useState<Tab>('cars');
   if (!profile) return null;
-  const level = levelFromXp(profile.xp).level;
+  const level = devLevel(levelFromXp(profile.xp).level);
   const car = findCar(profile.equippedCarId ?? 'bimo');
   const look: CarLook = { ...DEFAULT_LOOK, ...profile.carPaint };
   const setLook = (changes: Partial<CarLook>) => void updateProfile(profile.id, { carPaint: { ...look, ...changes } });
@@ -50,8 +51,8 @@ export default function Garage() {
             <img
               src={carDataUrl(car, look)}
               alt={car.name}
-              className="w-72"
-              style={settings.reduceMotion ? { transform: 'rotate(-90deg)' } : { animation: 'garage-spin 14s linear infinite' }}
+              className="w-[22rem] max-w-full"
+              style={settings.reduceMotion ? undefined : { animation: 'garage-idle 2.4s ease-in-out infinite' }}
               data-testid="garage-preview"
             />
           </div>

@@ -344,7 +344,7 @@ function BrowserJoin() {
                 onClick={() => setCarId(c.id)}
                 className={`rounded-xl border-2 bg-surface2 p-1 ${chosen === c.id ? 'border-accent' : 'border-transparent'}`}
               >
-                <img src={carDataUrl(c, { ...DEFAULT_LOOK, paint })} alt="" className="h-16 w-10 object-contain" />
+                <img src={carDataUrl(c, { ...DEFAULT_LOOK, paint })} alt="" className="h-10 w-24 object-contain" />
                 {chosen === c.id && <span className="block text-xs">✓</span>}
               </button>
             ))}

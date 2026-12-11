@@ -3,6 +3,9 @@
     "name": "Q Typing Booster",
     "tagline": "টাইপ করা শিখুন। তারপর বন্ধুদের সাথে রেস দিন।"
   },
+  "dev": {
+    "allUnlocked": "সবকিছু খোলা"
+  },
   "common": {
     "back": "পেছনে",
     "next": "পরবর্তী",
@@ -86,7 +89,6 @@
     "garage": "গ্যারেজ",
     "stats": "পরিসংখ্যান",
     "settings": "সেটিংস",
-    "raceLocked": "রেস খুলতে অধ্যায় ৪ শেষ করুন",
     "streak_one": "টানা {{count}} দিন",
     "streak_other": "টানা {{count}} দিন",
     "xp": "{{xp}} / {{needed}} XP",
@@ -589,6 +591,7 @@
   "garage": {
     "unlocksAt": "লেভেল {{n}}-এ খুলবে",
     "classes": {
+      "family": "পারিবারিক",
       "street": "স্ট্রিট",
       "sports": "স্পোর্টস",
       "electric": "ইলেকট্রিক",

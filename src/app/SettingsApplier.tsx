@@ -3,6 +3,18 @@ import i18n from '../i18n';
 import { audio } from '../engine/audio/AudioEngine';
 import { useSettings } from '../stores/app';
 import { saveDeviceSettings } from '../db/settings';
+import { isTauri } from '../engine/platform';
+import { detectPlatform, isMobileApp } from '../engine/platform/keyboard';
+
+const BAR_COLORS = { dark: '#0b0f1a', light: '#f6f7fb' } as const;
+
+/** The browser's or the window's own top bar follows the app's theme. */
+function themeTopBar(theme: 'dark' | 'light'): void {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLORS[theme]);
+  if (isTauri() && !isMobileApp(detectPlatform())) {
+    void import('@tauri-apps/api/window').then(({ getCurrentWindow }) => getCurrentWindow().setTheme(theme)).catch(() => {});
+  }
+}
 
 /** Applies the current settings to the page: theme, language, text size, motion, sound. */
 export function SettingsApplier() {
@@ -12,7 +24,9 @@ export function SettingsApplier() {
     const root = document.documentElement;
     const media = window.matchMedia('(prefers-color-scheme: light)');
     const apply = () => {
-      root.dataset.theme = s.theme === 'system' ? (media.matches ? 'light' : 'dark') : s.theme;
+      const theme = s.theme === 'system' ? (media.matches ? 'light' : 'dark') : s.theme;
+      root.dataset.theme = theme;
+      themeTopBar(theme);
     };
     apply();
     media.addEventListener('change', apply);

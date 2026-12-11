@@ -14,6 +14,7 @@ import { Card, Page } from '../ui/kit';
 import { SettingsApplier } from './SettingsApplier';
 import { PwaUpdate } from '../features/pwa/PwaUpdate';
 import { KeyboardWatcher } from '../features/keyboard/KeyboardWatcher';
+import { DEV_UNLOCK } from '../config/dev';
 
 // Races, the garage and stats load only when opened, so the app starts faster on slow phones.
 const Stats = lazy(() => import('../features/stats/Stats'));
@@ -31,6 +32,16 @@ function RequireProfile({ children }: { children: ReactNode }) {
     if (!id || profile === null) navigate('/', { replace: true });
   }, [id, profile, navigate]);
   return profile ? <>{children}</> : null;
+}
+
+/** Shown only in the dev version (everything unlocked). */
+function DevBadge() {
+  const { t } = useTranslation();
+  return (
+    <p className="pointer-events-none fixed bottom-2 left-2 z-50 rounded-full bg-accent2 px-2 py-0.5 text-xs font-bold text-on-accent" data-testid="dev-badge">
+      DEV · {t('dev.allUnlocked')}
+    </p>
+  );
 }
 
 function ComingSoon() {
@@ -98,6 +109,7 @@ export default function App() {
       <SettingsApplier />
       <KeyboardWatcher />
       <PwaUpdate />
+      {DEV_UNLOCK && <DevBadge />}
       <RouterProvider router={router} />
     </MotionConfig>
   );

@@ -1,4 +1,5 @@
 // Which rewards a profile has earned (SPEC §10). Unlocks are saved in the `unlocks` table.
+import { DEV_UNLOCK } from '../config/dev';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { WPM_CLUBS } from '../config/game';
 import { chapterOf, type LessonDef } from '../content/curriculum';
@@ -46,9 +47,9 @@ export function useUnlocks(profileId: string | undefined): UnlockRow[] | undefin
 }
 
 export function unlockedSkins(rows: UnlockRow[] = []): string[] {
-  return SKINS.filter((s) => s.chapter === 0 || rows.some((r) => r.itemId === `skin:${s.id}`)).map((s) => s.id);
+  return SKINS.filter((s) => DEV_UNLOCK || s.chapter === 0 || rows.some((r) => r.itemId === `skin:${s.id}`)).map((s) => s.id);
 }
 
 export function unlockedPacks(rows: UnlockRow[] = []): string[] {
-  return SOUND_PACKS.filter((s) => s.chapter === 0 || rows.some((r) => r.itemId === `sound:${s.id}`)).map((s) => s.id);
+  return SOUND_PACKS.filter((s) => DEV_UNLOCK || s.chapter === 0 || rows.some((r) => r.itemId === `sound:${s.id}`)).map((s) => s.id);
 }

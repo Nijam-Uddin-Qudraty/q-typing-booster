@@ -18,4 +18,6 @@ export default tseslint.config(
   },
   // The website's service worker template (filled in at build time).
   { files: ['pwa/**/*.js'], languageOptions: { globals: { ...globals.serviceworker, __FILES__: 'readonly' } } },
+  // Build helper scripts run in Node.
+  { files: ['scripts/**/*.{js,mjs,ts}'], languageOptions: { globals: globals.node } },
 );

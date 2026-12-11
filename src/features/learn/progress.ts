@@ -1,3 +1,4 @@
+import { DEV_UNLOCK } from '../../config/dev';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ALL_LESSONS, CHAPTERS, learnedKeys, type LessonDef } from '../../content/curriculum';
 import { db, type LessonProgress } from '../../db/db';
@@ -18,6 +19,7 @@ export function isFinished(p: LessonProgress | undefined): boolean {
 
 export function isUnlocked(lesson: LessonDef, map: ProgressMap): boolean {
   if (!CHAPTERS[lesson.chapter]?.available) return false;
+  if (DEV_UNLOCK) return true;
   if (isFinished(map.get(lesson.id))) return true; // never lock a lesson the learner already did
   const i = ALL_LESSONS.findIndex((l) => l.id === lesson.id);
   if (i <= 0) return true;

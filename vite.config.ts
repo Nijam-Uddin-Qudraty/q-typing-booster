@@ -6,6 +6,9 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import pkg from './package.json' with { type: 'json' };
 
+// Cloudflare builds the "dev" branch as the website's dev preview: everything unlocked (src/config/dev.ts).
+if (process.env.CF_PAGES_BRANCH === 'dev') process.env.VITE_DEV_UNLOCK = '1';
+
 // Writes dist/sw.js with the list of every built file, so the website works offline (PHASES §6).
 function offlineServiceWorker(): Plugin {
   let outDir = 'dist';

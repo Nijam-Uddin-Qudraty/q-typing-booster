@@ -3,6 +3,9 @@
     "name": "Q Typing Booster",
     "tagline": "Learn to type. Then race your friends."
   },
+  "dev": {
+    "allUnlocked": "everything unlocked"
+  },
   "common": {
     "back": "Back",
     "next": "Next",
@@ -86,7 +89,6 @@
     "garage": "Garage",
     "stats": "Stats",
     "settings": "Settings",
-    "raceLocked": "Finish Chapter 4 to unlock races",
     "streak_one": "{{count}} day in a row",
     "streak_other": "{{count}} days in a row",
     "xp": "{{xp}} / {{needed}} XP",
@@ -589,6 +591,7 @@
   "garage": {
     "unlocksAt": "Unlocks at Level {{n}}",
     "classes": {
+      "family": "Family",
       "street": "Street",
       "sports": "Sports",
       "electric": "Electric",

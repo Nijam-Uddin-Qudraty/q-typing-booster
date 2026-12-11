@@ -3,7 +3,7 @@ import { KeyboardGate } from '../keyboard/KeyboardGate';
 import { useKeyboard } from '../../engine/platform/keyboard';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { carDataUrl, DEFAULT_LOOK, findCar } from '../../content/cars';
+import { carArt, DEFAULT_LOOK, findCar, type CarArt } from '../../content/cars';
 import type { CarLook } from '../../db/db';
 import type { NewUnlock } from '../../db/unlocks';
 import { audio } from '../../engine/audio/AudioEngine';
@@ -175,13 +175,13 @@ export function RaceSession({
   const players = (state.room?.players ?? []).filter((p) => !p.spectator);
   const tickBy = new Map((state.tick?.players ?? []).map((p) => [p.id, p]));
   const imgOf = useMemo(() => {
-    const cache = new Map<string, string>();
+    const cache = new Map<string, CarArt>();
     return (p: PlayerInfo) => {
       const key = `${p.carId}|${p.paint}|${p.mk}|${p.isGhost}`;
       let url = cache.get(key);
       if (!url) {
         const look: CarLook = { ...DEFAULT_LOOK, paint: p.paint, version: p.mk };
-        url = carDataUrl(findCar(p.carId), look, { ghost: p.isGhost });
+        url = carArt(findCar(p.carId), look, { ghost: p.isGhost });
         cache.set(key, url);
       }
       return url;
@@ -197,7 +197,7 @@ export function RaceSession({
     .map(({ p, k }) => ({
       id: p.id,
       name: p.name,
-      img: imgOf(p),
+      art: imgOf(p),
       lane: laneFor(k),
       progress: progressOf(p),
       you: p.id === me,
@@ -211,7 +211,7 @@ export function RaceSession({
       return {
         id: p.id,
         name: p.name,
-        img: imgOf(p),
+        img: imgOf(p).thumb,
         wpm: p.id === me ? myWpm : (tk?.wpm ?? 0),
         progress: progressOf(p),
         place: tk?.place,
@@ -299,7 +299,7 @@ export function RaceSession({
           )}
           {results && !podiumDone && (
             <button type="button" className="absolute inset-0" onClick={() => setPodiumDone(true)} aria-label={t('race.skip')}>
-              <Podium rows={results.rows.slice(0, 3)} nameOf={nameOf} imgOf={(id) => (playerOf(id) ? imgOf(playerOf(id)!) : '')} reduceMotion={settings.reduceMotion} />
+              <Podium rows={results.rows.slice(0, 3)} nameOf={nameOf} imgOf={(id) => (playerOf(id) ? imgOf(playerOf(id)!).thumb : '')} reduceMotion={settings.reduceMotion} />
             </button>
           )}
         </div>
@@ -316,7 +316,7 @@ export function RaceSession({
           results={results}
           me={me}
           nameOf={nameOf}
-          imgOf={(id) => (playerOf(id) ? imgOf(playerOf(id)!) : '')}
+          imgOf={(id) => (playerOf(id) ? imgOf(playerOf(id)!).thumb : '')}
           saved={saved}
           canControl={canControl}
           nextIn={!results.final && results.standings && canControl ? nextIn : null}
@@ -371,7 +371,7 @@ function Podium({
             transition={{ delay: k * 0.3 }}
             className="flex flex-col items-center"
           >
-            <img src={imgOf(r.id)} alt="" className="h-12 w-24 -rotate-90" />
+            <img src={imgOf(r.id)} alt="" className="h-12 w-28 object-contain" />
             <span className="mb-1 mt-6 font-bold text-white">{nameOf(r.id)}</span>
             <div className={`flex w-24 items-start justify-center rounded-t-xl bg-accent pt-2 text-2xl font-black text-on-accent ${heights[k]}`}>
               {r.place}
@@ -446,7 +446,7 @@ function Results({
                 <td className="py-1">{r.dnf ? t('race.dnf') : r.place}</td>
                 <td>
                   <span className="flex items-center gap-2">
-                    <img src={imgOf(r.id)} alt="" className="h-5 w-10" />
+                    <img src={imgOf(r.id)} alt="" className="h-5 w-12 object-contain" />
                     {nameOf(r.id)}
                     <span className="text-xs font-normal">{badges(r).join(' · ')}</span>
                   </span>

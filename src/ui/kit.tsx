@@ -55,7 +55,7 @@ export function Page({
   return (
     <div className={`mx-auto w-full px-4 py-6 ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}>
       {(title || back) && (
-        <header className="mb-6 flex items-center gap-3">
+        <header className="glass-bar mb-6 flex items-center gap-3">
           {back && (
             <Button variant="ghost" onClick={() => navigate(back)} aria-label={t('common.back')}>
               ← <span className="hidden sm:inline">{t('common.back')}</span>

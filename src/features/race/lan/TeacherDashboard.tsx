@@ -1,7 +1,7 @@
 // Teacher mode (SPEC §8.8): the teacher watches a live table and the track, and saves a CSV.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DEFAULT_LOOK, carDataUrl, findCar } from '../../../content/cars';
+import { DEFAULT_LOOK, carArt, findCar, type CarArt } from '../../../content/cars';
 import type { CarLook } from '../../../db/db';
 import type { LocalAddr, LanHost } from '../../../engine/net/LanHost';
 import type { ClientState, RaceClient } from '../../../engine/race/RaceClient';
@@ -69,13 +69,13 @@ export function TeacherDashboard({
   }, [state.results, room.players]);
 
   const imgOf = useMemo(() => {
-    const cache = new Map<string, string>();
+    const cache = new Map<string, CarArt>();
     return (p: PlayerInfo) => {
       const key = `${p.carId}|${p.paint}|${p.mk}`;
       let url = cache.get(key);
       if (!url) {
         const look: CarLook = { ...DEFAULT_LOOK, paint: p.paint, version: p.mk };
-        url = carDataUrl(findCar(p.carId), look);
+        url = carArt(findCar(p.carId), look);
         cache.set(key, url);
       }
       return url;
@@ -85,7 +85,7 @@ export function TeacherDashboard({
   const cars: CarOnTrack[] = racers.map((p, k) => ({
     id: p.id,
     name: p.name,
-    img: imgOf(p),
+    art: imgOf(p),
     lane: laneFor(k),
     progress: (tickBy.get(p.id)?.i ?? 0) / len,
     gray: !p.connected,

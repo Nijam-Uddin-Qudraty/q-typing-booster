@@ -30,3 +30,32 @@ export function speak(text: string, lang: VoiceLangCode, volume: number): boolea
 export function stopSpeaking(): void {
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
 }
+
+// Instructions only (owner's rule): the voice speaks when an instruction shows, and stops when it goes.
+// A recorded clip (public/voice/<lang>/<id>.mp3, the owner's voice) is used when there is one;
+// otherwise the device's own voice reads the text.
+let current: HTMLAudioElement | null = null;
+
+export function sayInstruction(id: string, text: string, lang: VoiceLangCode, volume: number): void {
+  stopVoice();
+  if (volume <= 0 || typeof Audio === 'undefined') return;
+  const clip = new Audio(`voice/${lang}/${encodeURIComponent(id)}.mp3`);
+  clip.volume = Math.min(1, volume / 100);
+  const fallback = () => {
+    if (current !== clip) return;
+    current = null;
+    speak(text, lang, volume);
+  };
+  clip.onerror = fallback;
+  current = clip;
+  void clip.play().catch(fallback);
+}
+
+export function stopVoice(): void {
+  if (current) {
+    current.onerror = null;
+    current.pause();
+    current = null;
+  }
+  stopSpeaking();
+}
